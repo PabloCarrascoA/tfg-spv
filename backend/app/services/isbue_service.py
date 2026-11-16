@@ -452,7 +452,7 @@ class IsbueService:
             },
             json={
                 "table": "articulos",
-                "fields": "id,cod,pvp1,codigo_barras,color,descripcion,id_conjunto_acabados",
+                "fields": "id,cod,pvp1,codigo_barras,color,descripcion,id_conjunto_acabados,tipo",
                 "where": [
                     { "field": "id_conjunto_acabados", "condition": "eq", "value": "1" }
                 ],

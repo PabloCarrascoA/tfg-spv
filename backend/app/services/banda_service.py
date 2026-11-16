@@ -1,7 +1,7 @@
 import math
 from app.utils.descuentos import get_descuento_producto, get_descuento_soldadura, get_cliente_id_por_nombre, get_tarifa_preparacion
 from app.utils.preparacion import calcular_precio_preparacionLR, calcular_precio_preparacionTO
-from app.utils.ondas import calcular_soldadura_ondas, ajustar_ancho_onda, obtener_desarrollo_ondas
+from app.utils.ondas import calcular_soldadura_ondas, ajustar_ancho_onda, obtener_desarrollo_ondas, get_precio_soldar_onda
 
 # ------------------------
 # OBTENER DATOS POR CÓDIGO
@@ -885,7 +885,7 @@ def calcular_precio_ondas(db, onda, ancho, cantidad_bandas, cliente_id=None):
 
     # - Cálculo soldadura -
 
-    precio_soldadura_total = calcular_soldadura_ondas(ancho_calculo, n_ondas, continuidad, db)
+    precio_soldadura_total = calcular_soldadura_ondas(ancho_onda, n_ondas, continuidad, db)
 
     print(f"DEBUG: precio_soldadura_total -> {precio_soldadura_total}")
 

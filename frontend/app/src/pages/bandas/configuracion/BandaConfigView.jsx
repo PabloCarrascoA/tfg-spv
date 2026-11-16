@@ -125,7 +125,7 @@ function BandaConfigView() {
 
   function handleSiguiente() {
 
-    console.log('banda:', banda, 'acabado:', acabado)
+    console.log('banda:', banda, 'acabado:', acabado, "tipo artículo:", banda?.tipo)
 
     if (!ancho || !longitud) {
       return alert('Introduce el ancho y la longitud de la banda antes de continuar')
