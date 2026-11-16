@@ -172,7 +172,7 @@ function OndaConfigView() {
 
             {materialBanda === null && (
               <p className="alert-error">
-                El tipo de artículo de esta onda no está dado de alta en Isbue
+                El tipo de artículo de la banda seleccionada no está dado de alta en Isbue
               </p>
             )}
 
