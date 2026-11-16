@@ -170,6 +170,12 @@ function OndaConfigView() {
                 <span className="form-label">Largo de la banda: <span className='config-step-label'>{state.banda?.longitud} mm</span></span>
           </div>
 
+            {materialBanda === null && (
+              <p className="alert-error">
+                El tipo de artículo de esta onda no está dado de alta en Isbue
+              </p>
+            )}
+
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">Código de la onda</label>
