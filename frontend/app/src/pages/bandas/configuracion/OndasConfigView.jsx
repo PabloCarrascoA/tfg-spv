@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { siguienteRuta, infoPaso } from '../BandaWizard'
 import { getOndas } from '../../../services/api'
 import AutocompleteSelect from '../../../components/common/AutocompleteSelect'
+import { obtenerMaterialBanda } from './materialBanda'
 
 const COLORES = [
   { value: 'NEGRO', label: 'Negro' },
@@ -19,6 +20,10 @@ function OndaConfigView() {
   const { actual, total } = infoPaso(state.seleccion, 'ondas')
 
   const [ondas, setOndas] = useState([])
+  const materialBanda = obtenerMaterialBanda(state.banda?.banda?.tipo)
+  const ondasDisponibles = materialBanda
+    ? ondas.filter(onda => String(onda.material ?? '').trim().toUpperCase() === materialBanda)
+    : ondas
 
   const [codigoOnda, setCodigoOnda]     = useState('')
   const [cantidad, setCantidad]         = useState(1)
@@ -118,7 +123,7 @@ function OndaConfigView() {
       return alert('Introduce un paso mayor que cero')
     }
 
-    if (!codigoOnda) {
+    if (!codigoOnda || !ondasDisponibles.some(onda => onda.codigo === codigoOnda)) {
        return alert('Asegúrese de haber elegido un código de onda')
     }
 
@@ -170,8 +175,8 @@ function OndaConfigView() {
                 <label className="form-label">Código de la onda</label>
 
                 <AutocompleteSelect
-                  opciones={ondas}
-                  valorSeleccionado={ondas.find(o => o.codigo === codigoOnda) ?? null}
+                  opciones={ondasDisponibles}
+                  valorSeleccionado={ondasDisponibles.find(o => o.codigo === codigoOnda) ?? null}
                   onSeleccionar={onda => {
                     setCodigoOnda(onda?.codigo ?? '')
                   }}
