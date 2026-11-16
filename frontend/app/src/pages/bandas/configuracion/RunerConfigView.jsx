@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { siguienteRuta, infoPaso } from '../BandaWizard'
 import { getRuners } from '../../../services/api'
 import AutocompleteSelect from '../../../components/common/AutocompleteSelect'
+import { obtenerMaterialBanda } from './materialBanda'
 
 const COLORES = [
   { value: 'NEGRO', label: 'Negro' },
@@ -22,6 +23,11 @@ function RunerConfigView() {
   const [largoEditado, setLargoEditado] = useState(state.banda?.longitud ?? '')
 
   const [runers, setRuners]             = useState([])
+  const materialBanda = obtenerMaterialBanda(state.banda?.banda?.tipo)
+  const materialRuner = materialBanda === 'PU' ? 'URETANO' : materialBanda
+  const runersDisponibles = materialRuner
+    ? runers.filter(runer => String(runer.material ?? '').trim().toUpperCase() === materialRuner)
+    : runers
   const [codigoRuner, setCodigoRuner]   = useState('')
   const [cantidad, setCantidad]         = useState(2)
   const [luz, setLuz]                   = useState('')
@@ -104,7 +110,7 @@ function RunerConfigView() {
     }
 
 
-    if (!codigoRuner) {
+    if (!codigoRuner || !runersDisponibles.some(runer => runer.codigo === codigoRuner)) {
         return alert('Asegúrese de haber elegido un código de runer')
     }
     const ruta = siguienteRuta(state.seleccion, 'runer')
@@ -174,6 +180,12 @@ function RunerConfigView() {
               </div>
             </div>
 
+            {materialBanda === null && (
+              <p className="alert-error">
+                El tipo de artículo de la banda elegida no está dado de alta en Isbue
+              </p>
+            )}
+
             <hr style={{ border: 0, borderTop: '1px solid #4a6f8a' }} />
 
             <div className="form-row">
@@ -181,8 +193,8 @@ function RunerConfigView() {
                 <label className="form-label">Código de Runer</label>
 
                 <AutocompleteSelect
-                  opciones={runers}
-                  valorSeleccionado={runers.find(r => r.codigo === codigoRuner) ?? null}
+                  opciones={runersDisponibles}
+                  valorSeleccionado={runersDisponibles.find(r => r.codigo === codigoRuner) ?? null}
                   onSeleccionar={runer => {
                     setCodigoRuner(runer?.codigo ?? '')
                     setTipoRuner(runer?.tipo ?? '')
