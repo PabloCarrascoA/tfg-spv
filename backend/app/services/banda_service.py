@@ -450,11 +450,12 @@ def calcular_precio_perfil_longitudinal(db, cantidad_bandas, perfil, largo, anch
 
     # - Calculo soldadura -
 
-    if largo < 1500:
+    if largo < 1500 and "T" not in perfil.tipo.upper():
         precio_soldadura_mL = perfil["precioSoldar_Linf1500"]
 
-    elif largo >= 1500 and ancho < 2100:
+    elif ancho < 2100:
         precio_soldadura_mL = perfil["precioSoldar_Lsup1500_Ainf2100"]
+        print(f"DEBUG:  -- Entro en la parte del ancho --")
 
     else:
         precio_soldadura_mL = perfil["precioSoldar_LSup1500_Asup2100"]
