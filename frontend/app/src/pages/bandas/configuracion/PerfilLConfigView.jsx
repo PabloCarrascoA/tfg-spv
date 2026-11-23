@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { siguienteRuta, infoPaso } from '../BandaWizard'
 import { getPerfilesLongitudinales } from '../../../services/api'
 import AutocompleteSelect from '../../../components/common/AutocompleteSelect'
+import { obtenerMaterialBanda } from './materialBanda'
 
 const COLORES = [
 
@@ -490,6 +491,15 @@ function PerfilLConfigView() {
   const anchoBanda = parseFloat(state.banda?.ancho) || null
 
   const [perfiles, setPerfiles] = useState([])
+  const materialBanda = obtenerMaterialBanda(state.banda?.banda?.tipo)
+  const perfilesSuperiores = perfiles.filter(perfil => {
+    const material = String(perfil.material ?? '').trim().toUpperCase()
+    return !materialBanda || (material === 'URETANO' ? 'PU' : material) === materialBanda
+  })
+  const perfilesInferiores = perfilesSuperiores.filter(perfil =>
+    String(perfil.tipo ?? '').toUpperCase().includes('K') ||
+    String(perfil.tipo ?? '').toUpperCase().includes('X')
+  )
 
   const [inferior, setInferior] = useState({
     activo: false,
@@ -521,10 +531,10 @@ function PerfilLConfigView() {
   })
   const [comentarios, setComentarios] = useState('')
 
-  const perfilSeleccionadoInferior = perfiles.find(perf => perf.codigo === inferior.codigo)
+  const perfilSeleccionadoInferior = perfilesInferiores.find(perf => perf.codigo === inferior.codigo)
   const anchoPerfilInferior = parseFloat(perfilSeleccionadoInferior?.ancho)
 
-  const perfilSeleccionadoSuperior = perfiles.find(perf => perf.codigo === superior.codigo)
+  const perfilSeleccionadoSuperior = perfilesSuperiores.find(perf => perf.codigo === superior.codigo)
   const anchoPerfilSuperior = parseFloat(perfilSeleccionadoSuperior?.ancho)
 
   useEffect(() => {
@@ -589,11 +599,11 @@ function PerfilLConfigView() {
     }
       */
     
-    if (superior.activo && !superior.codigo) {
+    if (superior.activo && !perfilesSuperiores.some(perfil => perfil.codigo === superior.codigo)) {
       return alert('Debes seleccionar un código para el perfil longitudinal superior')
     }
 
-    if (inferior.activo && !inferior.codigo) {
+    if (inferior.activo && !perfilesInferiores.some(perfil => perfil.codigo === inferior.codigo)) {
       return alert('Debes seleccionar un código para el perfil longitudinal inferior')
     }
 
@@ -639,14 +649,14 @@ function PerfilLConfigView() {
               label="Perfil longitudinal en cobertura inferior"
               perfil={inferior}
               setPerfil={setInferior}
-              perfiles={perfiles}
+              perfiles={perfilesInferiores}
               anchoBanda={anchoBanda}
             />
             <BloquePerfilL
               label="Perfil longitudinal en cobertura superior"
               perfil={superior}
               setPerfil={setSuperior}
-              perfiles={perfiles}
+              perfiles={perfilesSuperiores}
               anchoBanda={anchoBanda}
             />
 

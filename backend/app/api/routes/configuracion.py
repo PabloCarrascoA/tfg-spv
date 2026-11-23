@@ -158,7 +158,6 @@ def obtener_perfil_transversal(codigo: str, db = Depends(get_db)):
         "precio_material": perfil["precio_material"],
         "precioSoldar_AnchoHasta1300": perfil["precioSoldar_AnchoHasta1300"],
         "precioSoldar_AnchoMayor1300": perfil["precioSoldar_AnchoMayor1300"],
-        "precioSoldar_Especial": perfil["precioSoldar_Especial"]
     }
 
 

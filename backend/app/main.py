@@ -40,7 +40,6 @@ with get_db_connection() as conn:
             precio_material REAL,
             precioSoldar_AnchoHasta1300 REAL,
             precioSoldar_AnchoMayor1300 REAL,
-            precioSoldar_Especial REAL
         )
     """)
     conn.commit()

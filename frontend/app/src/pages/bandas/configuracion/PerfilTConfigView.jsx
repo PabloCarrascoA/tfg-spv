@@ -13,6 +13,7 @@ const COLORES = [
 ]
 
 function PerfilTConfigView() {
+  
   const { state } = useLocation()
   const navigate = useNavigate()
 
