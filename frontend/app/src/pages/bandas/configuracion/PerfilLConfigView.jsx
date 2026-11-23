@@ -496,10 +496,10 @@ function PerfilLConfigView() {
     const material = String(perfil.material ?? '').trim().toUpperCase()
     return !materialBanda || (material === 'URETANO' ? 'PU' : material) === materialBanda
   })
-  const perfilesInferiores = perfilesSuperiores.filter(perfil =>
-    String(perfil.tipo ?? '').toUpperCase().includes('K') ||
-    String(perfil.tipo ?? '').toUpperCase().includes('X')
-  )
+  const perfilesInferiores = perfilesSuperiores.filter(perfil => {
+    const tipo = String(perfil.tipo ?? '').trim().toUpperCase()
+    return tipo.includes('K') || /^(8\s*X\s*8|12\s*X\s*12)$/.test(tipo)
+  })
 
   const [inferior, setInferior] = useState({
     activo: false,
