@@ -338,6 +338,29 @@ a {
   display: block;
 }
 
+@media (width > 1024px) {
+  .banda-view {
+    max-width: none;
+  }
+
+  .banda-view .componentes-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .banda-view .componente-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .banda-view .componente-imagen {
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: contain;
+    margin-top: auto;
+  }
+}
+
 .banda-footer {
   display: flex;
   justify-content: flex-start;
