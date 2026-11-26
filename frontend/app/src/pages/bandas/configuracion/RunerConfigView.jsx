@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { siguienteRuta, infoPaso } from '../BandaWizard'
+import { anteriorRuta, siguienteRuta, infoPaso } from '../BandaWizard'
 import { getRuners } from '../../../services/api'
 import AutocompleteSelect from '../../../components/common/AutocompleteSelect'
 import { obtenerMaterialBanda } from './materialBanda'
@@ -132,7 +132,7 @@ function RunerConfigView() {
   }
 
   function handleAtras() {
-    navigate('/banda/configurar/perfil-transversal', { state: estadoActualizado })
+    navigate(anteriorRuta(state.seleccion, 'runer'), { state: estadoActualizado })
   }
 
   return (

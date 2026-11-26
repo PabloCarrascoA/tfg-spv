@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { getClientes, vaciarCarrito } from '../../services/api'
 import { getClienteCarrito, vaciarClienteCarrito } from '../../services/api'
 
@@ -184,13 +184,14 @@ function AutocompleteCliente({ cliente, onSeleccionar, bloqueado, onDesbloquear 
 function BandaView() {
 
   const navigate = useNavigate()
+  const { state } = useLocation()
 
-  const [cliente, setCliente] = useState(null)
+  const [cliente, setCliente] = useState(state?.cliente ?? null)
   const [clienteBloqueado, setClienteBloqueado] = useState(false)
   const [trabajo, setTrabajo] = useState(3)
 
   const [seleccion, setSeleccion] = useState(
-    COMPONENTES
+    state?.seleccion ?? COMPONENTES
       .filter(c => c.obligatorio)
       .map(c => c.id)
   )

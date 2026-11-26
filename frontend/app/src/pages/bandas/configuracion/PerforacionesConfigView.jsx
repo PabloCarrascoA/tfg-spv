@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { siguienteRuta, infoPaso } from '../BandaWizard'
+import { anteriorRuta, siguienteRuta, infoPaso } from '../BandaWizard'
 
 const TIPOS_MALLA = [
   { value: 'uniforme',   label: 'Uniforme'   },
@@ -38,7 +38,7 @@ function PerforacionesConfigView() {
   }
 
   function handleAtras() {
-    navigate('/banda/configurar/runer', { state })
+    navigate(anteriorRuta(state.seleccion, 'perforaciones'), { state })
   }
 
   return (

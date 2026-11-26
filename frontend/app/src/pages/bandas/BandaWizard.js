@@ -18,6 +18,20 @@ export function siguienteRuta(seleccion, idActual) {
   return siguiente ? siguiente.ruta : '/resumen' // si no hay más -> resumen
 }
 
+// Desde el resumen se busca entre todos los pasos del wizard.
+export function anteriorRuta(seleccion, idActual) {
+  const indiceActual = idActual === 'resumen'
+    ? ORDEN_PASOS.length
+    : ORDEN_PASOS.findIndex(p => p.id === idActual)
+
+  for (let indice = indiceActual - 1; indice >= 0; indice--) {
+    const paso = ORDEN_PASOS[indice]
+    if (seleccion.includes(paso.id)) return paso.ruta
+  }
+
+  return '/banda'
+}
+
 // devuelve "Paso X de Y" contando solo los pasos seleccionados
 
 export function infoPaso(seleccion, idActual) {

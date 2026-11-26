@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { siguienteRuta, infoPaso } from '../BandaWizard'
+import { anteriorRuta, siguienteRuta, infoPaso } from '../BandaWizard'
 import { getPerfilesTransversales } from '../../../services/api'
 import { getPerfilesTransversalesTresbolillo } from '../../../services/api'
 import AutocompleteSelect from '../../../components/common/AutocompleteSelect'
@@ -401,8 +401,7 @@ function PerfilTConfigView() {
     }
 
   function handleAtras() {
-    const ruta = siguienteRuta(state.seleccion, 'banda')
-    navigate(ruta.replace('configurar', 'configurar'), { state })
+    navigate(anteriorRuta(state.seleccion, 'perfil-transversal'), { state })
   }
 
   return (

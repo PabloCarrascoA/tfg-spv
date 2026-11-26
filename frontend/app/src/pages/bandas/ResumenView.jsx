@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { anteriorRuta } from './BandaWizard'
 import { calcularPedido } from '../../services/api'
 import { guardarPedido } from '../../services/api'
 import { añadirLineaCarrito } from '../../services/api'
@@ -271,7 +272,7 @@ function ResumenView() {
 
       {/* footer -> el botón de confirmar está pendiente*/}
       <div className="config-footer">
-        <button className="btn-atras" onClick={() => navigate(-1)}>‹ Atrás</button>
+        <button className="btn-atras" onClick={() => navigate(anteriorRuta(state.seleccion, 'resumen'), { state })}>‹ Atrás</button>
         <button className="btn-continuar" onClick={handleConfirmar} disabled={guardando}>
           {guardando ? 'Guardando...' : 'Confirmar ›'}
         </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { siguienteRuta, infoPaso } from '../BandaWizard'
+import { anteriorRuta, siguienteRuta, infoPaso } from '../BandaWizard'
 import { getOndas } from '../../../services/api'
 import AutocompleteSelect from '../../../components/common/AutocompleteSelect'
 import { obtenerMaterialBanda } from './materialBanda'
@@ -152,7 +152,7 @@ function OndaConfigView() {
   }
 
   function handleAtras() {
-    navigate('/banda/configurar/perforaciones', { state })
+    navigate(anteriorRuta(state.seleccion, 'ondas'), { state })
   }
 
   return (
