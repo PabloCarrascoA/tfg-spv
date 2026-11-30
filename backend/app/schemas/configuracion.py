@@ -83,6 +83,10 @@ class OndaRequest(BaseModel):
     comentarios: Optional[str] = None
 
 
+class OndaResponse(OndaRequest):
+    tipo: Optional[str] = None
+
+
 class RunerRequest(BaseModel):
     codigoRuner: str
     cantidad: int = Field(default=1, gt=0, le=3)
@@ -250,7 +254,7 @@ class CalculoBandaResponse(BaseModel):
     precio_perforaciones: Optional[float] = None
     paso_filas: Optional[float] = None
 
-    onda: Optional[OndaRequest] = None
+    onda: Optional[OndaResponse] = None
     codigo_onda: Optional[str] = None
     n_ondas: Optional[int] = None
     base_onda: Optional[float] = None

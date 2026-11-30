@@ -361,35 +361,38 @@ class IsbueService:
         if ondas_info:
 
             codigo_onda = ondas_info.get("codigoOnda")
+            tipo_onda = (ondas_info.get("tipo") or "").strip()
             n_filas = ondas_info.get("cantidad")
             n_columnas = ondas_info.get("columnas")
             comentarios = ondas_info.get("comentarios")
             es_continua = ondas_info.get("continua")
 
-            observaciones.append(f"\nONDAS\nCódigo Onda: {codigo_onda};")
+            filas = "1 Fila" if n_filas == 1 else f"{n_filas} Filas"
+            ondas_por_fila = "1 Onda" if n_columnas == 1 else f"{n_columnas} Ondas"
+
+            observaciones.append(f"\nONDAS\n\n- {filas} con {ondas_por_fila}")
+            identificacion_onda = f"{codigo_onda} - {tipo_onda}" if tipo_onda else codigo_onda
+            observaciones.append(f"- Código Onda: {identificacion_onda};")
             if es_continua is not None:
                 continuidad = "CONTINUA" if es_continua is True else "DISCONTINUA"
-                observaciones.append(f"Continuidad: {continuidad};")
-
-            filas = "1 fila" if n_filas == 1 else f"{n_filas} filas"
-            ondas_por_fila = "1 onda" if n_columnas == 1 else f"{n_columnas} ondas"
-            observaciones.append(f"{filas} con {ondas_por_fila}")
+                observaciones.append(f"- Continuidad: {continuidad};")
 
             medidas = [
-                ("Interrupción central", ondas_info.get("luz") if n_columnas > 1 else None),
                 ("Base", ondas_info.get("base")),
                 ("Altura", ondas_info.get("altura")),
-                ("Ancho", ondas_info.get("anchoOnda")),
+                ("Ancho de la onda", ondas_info.get("anchoOnda")),
+                ("Interrupción central", ondas_info.get("luz") if n_columnas > 1 else None),
                 ("Pisada", ondas_info.get("pisada")),
                 ("Margen lateral", ondas_info.get("margen")),
                 ("Paso", ondas_info.get("paso")),
             ]
             for etiqueta, valor in medidas:
                 if valor is not None:
-                    observaciones.append(f"{etiqueta}: {valor} mm")
+                    medida = f"{valor:.2f}".rstrip("0").rstrip(".")
+                    observaciones.append(f"- {etiqueta}: {medida} mm")
 
             if comentarios:
-                observaciones.append(f"Comentarios: {comentarios}")
+                observaciones.append(f"- Comentarios: {comentarios}")
 
         #
         # Línea Isbue

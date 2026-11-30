@@ -910,6 +910,7 @@ def calcular_precio_ondas(db, onda, ancho, cantidad_bandas, cliente_id=None):
     return {
 
         "codigo_onda": codigo_onda,
+        "tipo_onda": material_onda["tipo"],
         "precio_onda": material_onda["precio"],
         "precio_onda_total": precio_onda_total,
         "precio_soldadura_total": precio_soldadura_total,
@@ -1116,10 +1117,12 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
 
     precio_ondas = 0
     precio_ondas_total = 0
+    onda_resultado = None
     precio_ondas_final = 0
 
     if onda is not None:
         resultado_ondas = calcular_precio_ondas(db, onda, ancho, cantidad_bandas, cliente_id=cliente_id)
+        onda_resultado = {**onda.model_dump(), "tipo": resultado_ondas["tipo_onda"]}
 
         precio_ondas = resultado_ondas["precio_onda"]
         precio_ondas_total = resultado_ondas["precio_onda_total"]
@@ -1203,7 +1206,7 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
         "diametro_perforacion": perforacion.diametro if perforacion is not None else None,
         "agujeros_x_fila": perforacion.agujerosPorFila if perforacion is not None else None,
         "filas_x_agujero": perforacion.filas if perforacion is not None else None,
-        "onda": onda,
+        "onda": onda_resultado,
         "codigo_onda": onda.codigoOnda if onda is not None else None,
         "n_ondas": onda.cantidad if onda is not None else None,
         "base_onda": onda.base if onda is not None else None,
