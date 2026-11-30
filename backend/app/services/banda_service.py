@@ -1203,6 +1203,7 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
         "diametro_perforacion": perforacion.diametro if perforacion is not None else None,
         "agujeros_x_fila": perforacion.agujerosPorFila if perforacion is not None else None,
         "filas_x_agujero": perforacion.filas if perforacion is not None else None,
+        "onda": onda,
         "codigo_onda": onda.codigoOnda if onda is not None else None,
         "n_ondas": onda.cantidad if onda is not None else None,
         "base_onda": onda.base if onda is not None else None,

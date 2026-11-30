@@ -250,6 +250,7 @@ class CalculoBandaResponse(BaseModel):
     precio_perforaciones: Optional[float] = None
     paso_filas: Optional[float] = None
 
+    onda: Optional[OndaRequest] = None
     codigo_onda: Optional[str] = None
     n_ondas: Optional[int] = None
     base_onda: Optional[float] = None
