@@ -359,7 +359,7 @@ class IsbueService:
         if resultado.get("codigo_onda"):
 
             n_ondas = resultado.get('n_ondas')
-            es_continua = resultado.get("continuidad_onda") == 'SÍ'
+            es_continua = resultado.get("continuidad_onda") is True
 
             if n_ondas == 1:
                 continuidad = "CONTINUA" if es_continua else "DISCONTINUA"
