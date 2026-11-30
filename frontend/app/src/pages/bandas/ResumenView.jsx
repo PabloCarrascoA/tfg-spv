@@ -305,6 +305,10 @@ function NoConfigurado() {
 
 function construirPayload(state) {
   const toFloat = val => parseFloat(val) || null
+  const toFloatOnda = val => {
+    const numero = parseFloat(val)
+    return Number.isFinite(numero) ? numero : null
+  }
 
   return {
     cliente:   state.cliente ?? null,
@@ -341,14 +345,14 @@ function construirPayload(state) {
       cantidad: Number(state.onda.cantidad),
       columnas: Number(state.onda.columnas ?? 1),
       continua: state.onda.continua ?? null,
-      base: toFloat(state.onda.base),
-      altura: toFloat(state.onda.altura),
-      anchoOndaTotal: toFloat(state.onda.anchoOndaTotal ?? state.onda.anchoOnda),
-      anchoOnda: toFloat(state.onda.anchoOnda),
-      pisada: toFloat(state.onda.pisada),
-      margen: toFloat(state.onda.margen),
-      luz: toFloat(state.onda.luz),
-      paso: toFloat(state.onda.paso),
+      base: toFloatOnda(state.onda.base),
+      altura: toFloatOnda(state.onda.altura),
+      anchoOndaTotal: toFloatOnda(state.onda.anchoOndaTotal ?? state.onda.anchoOnda),
+      anchoOnda: toFloatOnda(state.onda.anchoOnda),
+      pisada: toFloatOnda(state.onda.pisada),
+      margen: toFloatOnda(state.onda.margen),
+      luz: toFloatOnda(state.onda.luz),
+      paso: toFloatOnda(state.onda.paso),
       comentarios: state.onda.comentarios ?? null,
     } : null,
   }

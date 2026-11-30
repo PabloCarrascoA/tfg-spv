@@ -356,31 +356,40 @@ class IsbueService:
         # ONDAS
         #
 
-        if resultado.get("codigo_onda"):
+        ondas_info = resultado.get("onda")
 
-            n_ondas = resultado.get('n_ondas')
-            es_continua = resultado.get("continuidad_onda") is True
+        if ondas_info:
 
-            if n_ondas == 1:
-                continuidad = "CONTINUA" if es_continua else "DISCONTINUA"
-                observaciones.append(
-                    f"CON 1 ONDA {continuidad}\n"
-                    f"COD: {resultado.get('codigo_onda')}\n"
-                    f"ALTURA: {resultado.get('altura_onda')} mm\n"
-                    f"BASE: {resultado.get('base_onda')} mm\n"
-                    f"ANCHO: {resultado.get('ancho_banda')} mm\n"
-                    f"PISADA: {resultado.get('pisada_onda')} mm"
-                )
-            else:
-                continuidad = "CONTINUAS" if es_continua else "DISCONTINUAS"
-                observaciones.append(
-                    f"CON {n_ondas} ONDAS {continuidad}\n"
-                    f"COD: {resultado.get('codigo_onda')}\n"
-                    f"ALTURA: {resultado.get('altura_onda')} mm\n"
-                    f"BASE: {resultado.get('base_onda')} mm\n"
-                    f"ANCHO: {resultado.get('ancho_banda')} mm\n"
-                    f"PISADA: {resultado.get('pisada_onda')} mm"
-                )
+            codigo_onda = ondas_info.get("codigoOnda")
+            n_filas = ondas_info.get("cantidad")
+            n_columnas = ondas_info.get("columnas")
+            comentarios = ondas_info.get("comentarios")
+            es_continua = ondas_info.get("continua")
+
+            observaciones.append(f"\nONDAS\nCódigo Onda: {codigo_onda};")
+            if es_continua is not None:
+                continuidad = "CONTINUA" if es_continua is True else "DISCONTINUA"
+                observaciones.append(f"Continuidad: {continuidad};")
+
+            filas = "1 fila" if n_filas == 1 else f"{n_filas} filas"
+            ondas_por_fila = "1 onda" if n_columnas == 1 else f"{n_columnas} ondas"
+            observaciones.append(f"{filas} con {ondas_por_fila}")
+
+            medidas = [
+                ("Interrupción central", ondas_info.get("luz") if n_columnas > 1 else None),
+                ("Base", ondas_info.get("base")),
+                ("Altura", ondas_info.get("altura")),
+                ("Ancho", ondas_info.get("anchoOnda")),
+                ("Pisada", ondas_info.get("pisada")),
+                ("Margen lateral", ondas_info.get("margen")),
+                ("Paso", ondas_info.get("paso")),
+            ]
+            for etiqueta, valor in medidas:
+                if valor is not None:
+                    observaciones.append(f"{etiqueta}: {valor} mm")
+
+            if comentarios:
+                observaciones.append(f"Comentarios: {comentarios}")
 
         #
         # Línea Isbue
