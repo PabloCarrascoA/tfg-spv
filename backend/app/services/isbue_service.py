@@ -367,24 +367,23 @@ class IsbueService:
             comentarios = ondas_info.get("comentarios")
             es_continua = ondas_info.get("continua")
 
-            filas = "1 Fila" if n_filas == 1 else f"{n_filas} Filas"
-            ondas_por_fila = "1 Onda" if n_columnas == 1 else f"{n_columnas} Ondas"
+            continuidad = ""
+            if es_continua is not None:
+                continuidad = " continuas" if es_continua is True else " discontinuas"
 
-            observaciones.append(f"\nONDAS\n\n- {filas} con {ondas_por_fila}")
+            observaciones.append(f"\nONDAS\n\n- Nº de filas: {n_filas}")
+            observaciones.append(f"- Nº de ondas{continuidad} por fila: {n_columnas}")
             identificacion_onda = f"{codigo_onda} - {tipo_onda}" if tipo_onda else codigo_onda
             observaciones.append(f"- Código Onda: {identificacion_onda};")
-            if es_continua is not None:
-                continuidad = "CONTINUA" if es_continua is True else "DISCONTINUA"
-                observaciones.append(f"- Continuidad: {continuidad};")
 
             medidas = [
                 ("Base", ondas_info.get("base")),
                 ("Altura", ondas_info.get("altura")),
                 ("Ancho de la onda", ondas_info.get("anchoOnda")),
                 ("Interrupción central", ondas_info.get("luz") if n_columnas > 1 else None),
-                ("Pisada", ondas_info.get("pisada")),
                 ("Margen lateral", ondas_info.get("margen")),
                 ("Paso", ondas_info.get("paso")),
+                ("Pisada", ondas_info.get("pisada")),
             ]
             for etiqueta, valor in medidas:
                 if valor is not None:
