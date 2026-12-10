@@ -23,6 +23,8 @@ const CAMPO_POR_ACOTADO = {
   4: 'distanciaEntreBandas',
 }
 
+const formatoMedidaOnda = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 })
+
 function getLabelAcotado(acotado) {
   return ACOTADOS.find(a => a.value === acotado)?.label ?? 'Canto banda / Centro perfil'
 }
@@ -253,17 +255,8 @@ function ResumenView() {
           {/* 6. Ondas */}
           <div className="resumen-seccion">
             <p className="resumen-seccion-titulo">6. Ondas</p>
-            {resultado.codigo_onda ? (
-              <ul className="resumen-lista">
-                <li>Onda: {resultado.codigo_onda}</li>
-                <li>Nº ondas: {resultado.n_ondas}</li>
-                <li>Base: {resultado.base_onda} mm</li>
-                <li>Altura: {resultado.altura_onda} mm</li>
-                <li>Pisada: {resultado.pisada_onda} mm</li>
-                <li style={{ marginBottom: '10px' }}>Continua: {resultado.continuidad_onda ? 'Sí' : 'No'}</li>
-                <li>Precio: {resultado.precio_ondas_final} €</li>
-                {state.onda?.comentarios && <li>Comentarios: {state.onda.comentarios}</li>}
-              </ul>
+            {resultado.onda ? (
+              <ResumenOnda onda={resultado.onda} precio={resultado.precio_ondas_final} />
             ) : <NoConfigurado />}
           </div>
 
@@ -301,6 +294,33 @@ function ResumenView() {
 
 function NoConfigurado() {
   return <p className="resumen-no-configurado">— No configurado —</p>
+}
+
+function ResumenOnda({ onda, precio }) {
+  const continuidad = onda.continua == null ? '' : onda.continua ? ' continuas' : ' discontinuas'
+  const identificacion = [onda.codigoOnda, onda.tipo?.trim()].filter(Boolean).join(' - ')
+  const medidas = [
+    ['Base', onda.base],
+    ['Altura', onda.altura],
+    ['Ancho de la onda', onda.anchoOnda],
+    ['Interrupción central', onda.columnas > 1 ? onda.luz : null],
+    ['Margen lateral', onda.margen],
+    ['Paso', onda.paso],
+    ['Pisada', onda.pisada],
+  ]
+
+  return (
+    <ul className="resumen-lista">
+      <li>Nº de filas: {onda.cantidad}</li>
+      <li>Nº de ondas{continuidad} por fila: {onda.columnas}</li>
+      <li>Onda: {identificacion}</li>
+      {medidas.filter(([, valor]) => valor != null).map(([etiqueta, valor]) => (
+        <li key={etiqueta}>{etiqueta}: {formatoMedidaOnda.format(valor)} mm</li>
+      ))}
+      <li>Precio: {precio} €</li>
+      {onda.comentarios && <li>Comentarios: {onda.comentarios}</li>}
+    </ul>
+  )
 }
 
 function construirPayload(state) {
