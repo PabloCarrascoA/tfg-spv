@@ -1,4 +1,12 @@
 import math
+from app.services.resultado_configuracion import (
+    configurar_objeto_banda,
+    configurar_objeto_onda,
+    configurar_objeto_perfil_longitudinal,
+    configurar_objeto_perfil_transversal,
+    configurar_objeto_perforacion,
+    configurar_objeto_runer,
+)
 from app.utils.descuentos import get_descuento_producto, get_descuento_soldadura, get_cliente_id_por_nombre, get_tarifa_preparacion
 from app.utils.preparacion import calcular_precio_preparacionLR, calcular_precio_preparacionTO
 from app.utils.ondas import calcular_soldadura_ondas, ajustar_ancho_onda, obtener_desarrollo_ondas, get_precio_soldar_onda
@@ -926,13 +934,11 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
         perfil_superior = None
     codigo_perfil_superior = perfil_superior.codigo if perfil_superior is not None else None
     n_perfiles_superior = perfil_superior.cantidad if perfil_superior is not None else None
-    distancia_margen_superior = perfil_superior.distanciaBordeCentro if perfil_superior is not None else None
     perfil_inferior = perfilL.inferior if perfilL is not None else None
     if perfil_inferior is not None and not perfil_inferior.activo:
         perfil_inferior = None
     codigo_perfil_inferior = perfil_inferior.codigo if perfil_inferior is not None else None
     n_perfiles_inferior = perfil_inferior.cantidad if perfil_inferior is not None else None
-    distancia_margen_inferior = perfil_inferior.distanciaBordeCentro if perfil_inferior is not None else None
 
     cliente_id = cliente.cod if cliente is not None else None
 
@@ -1047,10 +1053,8 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
     precio_perfilT_H2 = None
     precio_perfilT_tresbolillo_final = 0
 
-    n_perfilesT = None
-    distancia_paso = None
-    ancho_perfilT = None
 
+    resultado_perfil = {}
     if perfilT is not None and perfilT.tresbolillo:
 
         if perfilT.codigoPerfilTH1 is not None:
@@ -1077,29 +1081,23 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
         precio_soldaduraT = resultado_perfil["precio_soldadura_total"]
         precio_perfilT_final += resultado_perfil["precio_final"]
 
-        n_perfilesT = resultado_perfil["numero_pefiles"]
-        distancia_paso = resultado_perfil["distancia_paso"]
-        ancho_perfilT = resultado_perfil["ancho_perfil"]
 
     # - Precio runers -
 
-    precio_runer = 0
-    precio_soldadura_runer = 0
+    resultado_runer = None
     precio_runer_final = 0
 
     if runer is not None:
 
         resultado_runer = calcular_precio_runer(db, cantidad_bandas, runer, ancho, largo, cliente_id)
 
-        precio_runer = resultado_runer["precio_runer_total"]
-        precio_soldadura_runer = resultado_runer["precio_soldadura_total"]
 
         precio_runer_final = resultado_runer["precio_final"]
 
     # - Precio perforaciones -
 
+    resultado_perforaciones = None
     precio_perforaciones_final = 0
-    paso_filas = None
 
     if perforacion is not None:
         resultado_perforaciones = calcular_precio_perforaciones(
@@ -1111,116 +1109,56 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
         )
 
         precio_perforaciones_final = resultado_perforaciones["precio_total"]
-        paso_filas = resultado_perforaciones["paso_filas"]
 
     # - Precio ondas -
 
-    precio_ondas = 0
-    precio_ondas_total = 0
-    onda_resultado = None
+    resultado_ondas = None
     precio_ondas_final = 0
 
     if onda is not None:
         resultado_ondas = calcular_precio_ondas(db, onda, ancho, cantidad_bandas, cliente_id=cliente_id)
 
-        precio_ondas = resultado_ondas["precio_onda"]
-        precio_ondas_total = resultado_ondas["precio_onda_total"]
         precio_ondas_final = resultado_ondas["precio_final"]
-        onda_resultado = {
-            **onda.model_dump(),
-            "tipo": resultado_ondas["tipo_onda"],
-            "precio_unitario": round(precio_ondas, 2),
-            "precio_material": round(precio_ondas_total, 2),
-            "precio_final": round(precio_ondas_final, 2),
-        }
 
     # - Precio total -
 
     precio_total = precio_banda + precio_empalme + precio_perfilT_final + precio_perfilT_tresbolillo_final + precio_perfilL_final + precio_runer_final + precio_perforaciones_final + precio_ondas_final
 
+    precios_banda = {"banda": precio_banda, "empalme": precio_empalme}
+    precios_perfil_longitudinal = {
+        "material": precio_perfilL,
+        "soldadura": precio_soldaduraL,
+        "final": precio_perfilL_final,
+        "superior": precio_perfilL_S,
+        "inferior": precio_perfilL_I,
+    }
+    precios_perfil_transversal = {
+        "material": precio_perfilT,
+        "soldadura": precio_soldaduraT,
+        "final": precio_perfilT_final,
+        "tresbolillo": precio_perfilT_tresbolillo_final,
+    }
+
+    banda_resultado = configurar_objeto_banda(
+        banda, cantidad_bandas, ancho, largo, tipo_empalme, subtipo_empalme, precios_banda
+    )
+    perfil_longitudinal_resultado = configurar_objeto_perfil_longitudinal(
+        perfilL, perfil_superior, perfil_inferior, precios_perfil_longitudinal
+    )
+    perfil_transversal_resultado = configurar_objeto_perfil_transversal(
+        perfilT, resultado_perfil, precios_perfil_transversal, precio_perfilT_H1, precio_perfilT_H2
+    )
+    runer_resultado = configurar_objeto_runer(runer, resultado_runer)
+    perforacion_resultado = configurar_objeto_perforacion(perforacion, resultado_perforaciones)
+    onda_resultado = configurar_objeto_onda(onda, resultado_ondas)
+
     return {
         "cliente": cliente,
-        "banda": {
-            "articulo": banda,
-            "cantidad": cantidad_bandas,
-            "ancho": ancho,
-            "largo": largo,
-            "precio": round(precio_banda, 2),
-            "tipo_empalme": tipo_empalme,
-            "subtipo_empalme": subtipo_empalme,
-            "precio_empalme": round(precio_empalme, 2),
-        },
-        "perfilL": {
-            "precio_material": round(precio_perfilL, 2),
-            "precio_soldadura": round(precio_soldaduraL, 2),
-            "precio_final": round(precio_perfilL_final, 2),
-            "superior": {
-                "codigo": codigo_perfil_superior,
-                "cantidad": n_perfiles_superior,
-                "distancia_margen": distancia_margen_superior,
-                "precio_final": round(precio_perfilL_S, 2),
-            } if codigo_perfil_superior is not None else None,
-            "inferior": {
-                "codigo": codigo_perfil_inferior,
-                "cantidad": n_perfiles_inferior,
-                "distancia_margen": distancia_margen_inferior,
-                "precio_final": round(precio_perfilL_I, 2),
-            } if codigo_perfil_inferior is not None else None,
-        } if perfilL is not None else None,
-        "perfilT": {
-            "codigo": perfilT.codigoPerfil,
-            "cantidad": n_perfilesT,
-            "margen": perfilT.margen,
-            "ancho": ancho_perfilT,
-            "perfiles_por_fila": perfilT.hileras,
-            "ancho1": perfilT.ancho1,
-            "ancho2": perfilT.ancho2,
-            "luz": perfilT.luz,
-            "paso": distancia_paso,
-            "precio_material": round(precio_perfilT, 2),
-            "precio_soldadura": round(precio_soldaduraT, 2),
-            "precio_final": round(precio_perfilT_final, 2),
-            "tresbolillo": perfilT.tresbolillo,
-            "hileras": perfilT.hilerasT,
-            "precio_tresbolillo_final": round(precio_perfilT_tresbolillo_final, 2),
-            "hilera1": {
-                "codigo": precio_perfilT_H1["codigo_perfil"],
-                "cantidad": precio_perfilT_H1["numero_perfiles"],
-                "paso": precio_perfilT_H1["distancia_paso"],
-                "ancho": precio_perfilT_H1["ancho_perfil"],
-                "margen_izquierdo": perfilT.margenIzqH1,
-                "margen_derecho": perfilT.margenDerH1,
-                "color": perfilT.colorH1,
-                "precio_final": round(precio_perfilT_H1["precio_final"], 2),
-            } if precio_perfilT_H1 is not None else None,
-            "hilera2": {
-                "codigo": precio_perfilT_H2["codigo_perfil"],
-                "cantidad": precio_perfilT_H2["numero_perfiles"],
-                "paso": precio_perfilT_H2["distancia_paso"],
-                "ancho": precio_perfilT_H2["ancho_perfil"],
-                "margen_izquierdo": perfilT.margenIzqH2,
-                "margen_derecho": perfilT.margenDerH2,
-                "color": perfilT.colorH2,
-                "precio_final": round(precio_perfilT_H2["precio_final"], 2),
-            } if precio_perfilT_H2 is not None else None,
-        } if perfilT is not None else None,
-        "runer": {
-            "codigo": runer.codigoRuner,
-            "cantidad": runer.cantidad,
-            "margen": runer.margen,
-            "luz": runer.luz,
-            "ancho": runer.anchoRuner,
-            "precio_material": round(precio_runer, 2),
-            "precio_soldadura": round(precio_soldadura_runer, 2),
-            "precio_final": round(precio_runer_final, 2),
-        } if runer is not None else None,
-        "perforacion": {
-            "agujeros_por_fila": perforacion.agujerosPorFila,
-            "filas": perforacion.filas,
-            "diametro": perforacion.diametro,
-            "precio_final": round(precio_perforaciones_final, 2),
-            "paso": paso_filas,
-        } if perforacion is not None else None,
+        "banda": banda_resultado,
+        "perfilL": perfil_longitudinal_resultado,
+        "perfilT": perfil_transversal_resultado,
+        "runer": runer_resultado,
+        "perforacion": perforacion_resultado,
         "onda": onda_resultado,
         "precio_total": round(precio_total, 2),
     }

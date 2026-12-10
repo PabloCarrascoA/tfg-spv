@@ -83,7 +83,20 @@ class OndaRequest(BaseModel):
     comentarios: Optional[str] = None
 
 
-class OndaResponse(OndaRequest):
+class OndaResponse(BaseModel):
+    codigoOnda: str
+    cantidad: int = Field(default=1, gt=0)
+    columnas: int = Field(default=1, gt=0)
+    continua: Optional[bool] = None
+    base: Optional[float] = None
+    altura: Optional[float] = None
+    anchoOndaTotal: Optional[float] = None
+    anchoOnda: Optional[float] = None
+    pisada: Optional[float] = None
+    margen: Optional[float] = None
+    luz: Optional[float] = None
+    paso: Optional[float] = None
+    comentarios: Optional[str] = None
     tipo: Optional[str] = None
     precio_unitario: float
     precio_material: float
