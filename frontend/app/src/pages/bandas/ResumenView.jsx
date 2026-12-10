@@ -310,13 +310,13 @@ function ResumenOnda({ onda }) {
 
   return (
     <ul className="resumen-lista">
+      <li><strong>Onda: </strong>{identificacion}</li>
       <li>Nº de filas: {onda.cantidad}</li>
       <li>Nº de ondas{continuidad} por fila: {onda.columnas}</li>
-      <li>Onda: {identificacion}</li>
       {medidas.filter(([, valor]) => valor != null).map(([etiqueta, valor]) => (
         <li key={etiqueta}>{etiqueta}: {formatoMedidaOnda.format(valor)} mm</li>
       ))}
-      <li>Precio: {onda.precio_final} €</li>
+      <li><strong>Precio onda: </strong>{onda.precio_final} €</li>
       {onda.comentarios && <li>Comentarios: {onda.comentarios}</li>}
     </ul>
   )
