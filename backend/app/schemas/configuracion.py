@@ -85,6 +85,9 @@ class OndaRequest(BaseModel):
 
 class OndaResponse(OndaRequest):
     tipo: Optional[str] = None
+    precio_unitario: float
+    precio_material: float
+    precio_final: float
 
 
 class RunerRequest(BaseModel):
@@ -176,93 +179,88 @@ class CalculoBandaRequest(BaseModel):
     onda: Optional[OndaRequest] = None
 
 
-class CalculoBandaResponse(BaseModel):
+class PerfilLLadoCalculadoResponse(BaseModel):
+    codigo: Optional[str] = None
+    cantidad: Optional[float] = None
+    distancia_margen: Optional[float] = None
+    precio_final: Optional[float] = None
 
-    cliente: Optional[ClienteRequest] = None
 
-    cantidad_bandas: Optional[int] = None
-    ancho_banda: Optional[float] = None
-    largo_banda: Optional[float] = None
-    banda: Optional[BandaRequest] = None
+class HileraCalculadaResponse(BaseModel):
+    codigo: Optional[str] = None
+    cantidad: Optional[float] = None
+    paso: Optional[float] = None
+    ancho: Optional[float] = None
+    margen_izquierdo: Optional[float] = None
+    margen_derecho: Optional[float] = None
+    color: Optional[str] = None
+    precio_final: Optional[float] = None
+
+
+class BandaCalculadaResponse(BaseModel):
+    articulo: BandaRequest
+    cantidad: Optional[int] = None
+    ancho: Optional[float] = None
+    largo: Optional[float] = None
+    precio: float
     tipo_empalme: Optional[str] = None
     subtipo_empalme: Optional[str] = None
-    precio_banda: float
     precio_empalme: float
 
-    codigo_perfil_superior: Optional[str] = None
-    codigo_perfil_inferior: Optional[str] = None
-    precio_perfil_superior: Optional[float] = None
-    precio_perfil_inferior: Optional[float] = None
-    n_perfiles_superior: Optional[float] = None
-    n_perfiles_inferior: Optional[float] = None
-    distancia_margen_superior: Optional[float] = None
-    distancia_margen_inferior: Optional[float] = None
-    precio_perfilL: Optional[float] = None
-    precio_soldaduraL: Optional[float] = None
-    precio_perfilL_S: Optional[float] = None
-    precio_perfilL_I: Optional[float] = None
-    precio_perfilL_final: Optional[float] = None
 
-    codigo_perfilT: Optional[str] = None
-    n_perfilesT: Optional[float] = None
-    margen_lateral: Optional[float] = None
-    ancho_perfilT: Optional[float] = None
-    n_hileras: Optional[float] = None
+class PerfilLCalculadoResponse(BaseModel):
+    precio_material: Optional[float] = None
+    precio_soldadura: Optional[float] = None
+    precio_final: Optional[float] = None
+    superior: Optional[PerfilLLadoCalculadoResponse] = None
+    inferior: Optional[PerfilLLadoCalculadoResponse] = None
+
+
+class PerfilTCalculadoResponse(BaseModel):
+    codigo: Optional[str] = None
+    cantidad: Optional[float] = None
+    margen: Optional[float] = None
+    ancho: Optional[float] = None
+    perfiles_por_fila: Optional[float] = None
     ancho1: Optional[float] = None
     ancho2: Optional[float] = None
-    luz_interior: Optional[float] = None
-    distancia_paso: Optional[float] = None
-    precio_perfilT: Optional[float] = None
-    precio_soldaduraT: Optional[float] = None
-    precio_perfilT_final: Optional[float] = None
+    luz: Optional[float] = None
+    paso: Optional[float] = None
+    precio_material: Optional[float] = None
+    precio_soldadura: Optional[float] = None
+    precio_final: Optional[float] = None
+    tresbolillo: Optional[bool] = None
+    hileras: Optional[float] = None
+    precio_tresbolillo_final: Optional[float] = None
+    hilera1: Optional[HileraCalculadaResponse] = None
+    hilera2: Optional[HileraCalculadaResponse] = None
 
-    tresbolillo: Optional[bool] = None  
-    hilerasT: Optional[float] = None    
 
-    codigo_perfilTH1: Optional[str] = None
-    n_perfilesH1: Optional[float] = None
-    paso_H1: Optional[float] = None
-    ancho_perfilH1: Optional[float] = None
-    margen_izq_H1: Optional[float] = None
-    margen_der_H1: Optional[float] = None
-    color_H1: Optional[str] = None
-    precio_perfilTH1_final: Optional[float] = None
+class RunerCalculadoResponse(BaseModel):
+    codigo: Optional[str] = None
+    cantidad: Optional[float] = None
+    margen: Optional[float] = None
+    luz: Optional[float] = None
+    ancho: Optional[float] = None
+    precio_material: Optional[float] = None
+    precio_soldadura: Optional[float] = None
+    precio_final: Optional[float] = None
 
-    codigo_perfilTH2: Optional[str] = None
-    n_perfilesH2: Optional[float] = None
-    paso_H2: Optional[float] = None
-    ancho_perfilH2: Optional[float] = None
-    margen_izq_H2: Optional[float] = None
-    margen_der_H2: Optional[float] = None
-    color_H2: Optional[str] = None
-    precio_perfilTH2_final: Optional[float] = None
 
-    precio_perfilT_tresbolillo_final: Optional[float] = None
+class PerforacionCalculadaResponse(BaseModel):
+    agujeros_por_fila: Optional[float] = None
+    filas: Optional[float] = None
+    diametro: Optional[float] = None
+    precio_final: Optional[float] = None
+    paso: Optional[float] = None
 
-    codigo_runer: Optional[str] = None
-    n_perfiles_runer: Optional[float] = None
-    margen_runer: Optional[float] = None
-    luz_runer: Optional[float] = None
-    ancho_runer: Optional[float] = None
-    precio_runer: Optional[float] = None
-    precio_runer_soldadura: Optional[float] = None
-    precio_runer_final: Optional[float] = None
 
-    agujeros_x_fila: Optional[float] = None
-    filas_x_agujero: Optional[float] = None
-    diametro_perforacion: Optional[float] = None
-    precio_perforaciones: Optional[float] = None
-    paso_filas: Optional[float] = None
-
+class CalculoBandaResponse(BaseModel):
+    cliente: Optional[ClienteRequest] = None
+    banda: BandaCalculadaResponse
+    perfilL: Optional[PerfilLCalculadoResponse] = None
+    perfilT: Optional[PerfilTCalculadoResponse] = None
+    runer: Optional[RunerCalculadoResponse] = None
+    perforacion: Optional[PerforacionCalculadaResponse] = None
     onda: Optional[OndaResponse] = None
-    codigo_onda: Optional[str] = None
-    n_ondas: Optional[int] = None
-    base_onda: Optional[float] = None
-    altura_onda: Optional[float] = None
-    ancho_onda: Optional[float] = None
-    continuidad_onda: Optional[bool] = None
-    pisada_onda: Optional[float] = None
-    precio_onda: Optional[float] = None
-    precio_onda_total: Optional[float] = None
-    precio_ondas_final: Optional[float] = None
     precio_total: float

@@ -89,6 +89,15 @@ class IsbueService:
     def construir_linea_isbue(self, resultado, state_frontend):
 
         observaciones = []
+        banda = resultado.get("banda") or {}
+        perfil_l = resultado.get("perfilL") or {}
+        perfil_superior = perfil_l.get("superior") or {}
+        perfil_inferior = perfil_l.get("inferior") or {}
+        perfil_t = resultado.get("perfilT") or {}
+        hilera1 = perfil_t.get("hilera1") or {}
+        hilera2 = perfil_t.get("hilera2") or {}
+        runer = resultado.get("runer") or {}
+        onda = resultado.get("onda") or {}
         perfil_l_state = state_frontend.get("perfilL", {})
         perfil_t_state = state_frontend.get("perfilT", {})
         runer_state = state_frontend.get("runer", {})
@@ -140,43 +149,43 @@ class IsbueService:
         # BANDA CORTADA Y EMPALME
         #
 
-        if resultado.get("tipo_empalme"):
+        if banda.get("tipo_empalme"):
 
-            print(f"DEBUG: tipo_empalme={resultado.get('tipo_empalme')}, subtipo_empalme={resultado.get('subtipo_empalme')}")
+            print(f"DEBUG: tipo_empalme={banda.get('tipo_empalme')}, subtipo_empalme={banda.get('subtipo_empalme')}")
 
-            if resultado.get("tipo_empalme") == "banda-sin-fin":
+            if banda.get("tipo_empalme") == "banda-sin-fin":
                 subtipos_sin_fin = {
                     "sin-fin-z": "Z",
                     "sin-fin-solapada": "SOLAPADA",
                     "sin-fin-doble": "DOBLE",
                     "sin-fin-biselado": "BISELADO",
                 }
-                subtipo = subtipos_sin_fin.get(resultado.get("subtipo_empalme"))
+                subtipo = subtipos_sin_fin.get(banda.get("subtipo_empalme"))
                 observaciones.append(f"SIN FIN - {subtipo}\n" if subtipo else "SIN FIN")
 
-            if resultado.get("tipo_empalme") == "extremos-preparados":
+            if banda.get("tipo_empalme") == "extremos-preparados":
                 subtipos_preparados = {
                     "extremos-preparados-z": "Z",
                     "extremos-preparados-solapada": "SOLAPADA",
                     "extremos-preparados-doble": "DOBLE",
                     "extremos-preparados-biselado": "BISELADO",
                 }
-                subtipo = subtipos_preparados.get(resultado.get("subtipo_empalme"))
+                subtipo = subtipos_preparados.get(banda.get("subtipo_empalme"))
                 observaciones.append(f"PREPARADA - {subtipo}\n" if subtipo else "PREPARADA")
 
-            if resultado.get("tipo_empalme") == "emp-mec-inox":
+            if banda.get("tipo_empalme") == "emp-mec-inox":
                             observaciones.append(
-                                f"INOXIDABLE - {resultado.get('subtipo_empalme').upper()}\n"
+                                f"INOXIDABLE - {banda.get('subtipo_empalme').upper()}\n"
                             )
 
-            if resultado.get("tipo_empalme") == "emp-mec-galvan":
+            if banda.get("tipo_empalme") == "emp-mec-galvan":
                             observaciones.append(
-                                f"GALVANIZADO - {resultado.get('subtipo_empalme').upper()}\n"
+                                f"GALVANIZADO - {banda.get('subtipo_empalme').upper()}\n"
                             )
 
-            if resultado.get("tipo_empalme") == "emp-mec-plastico":
+            if banda.get("tipo_empalme") == "emp-mec-plastico":
                             observaciones.append(
-                                f"PLÁSTICO - {resultado.get('subtipo_empalme').upper()}\n"
+                                f"PLÁSTICO - {banda.get('subtipo_empalme').upper()}\n"
                             )
 
           
@@ -184,14 +193,14 @@ class IsbueService:
 
            
            # observaciones.append(
-           #     f"{resultado.get('tipo_empalme').upper()} - {resultado.get('subtipo_empalme').upper()}\n"
+           #     f"{banda.get('tipo_empalme').upper()} - {banda.get('subtipo_empalme').upper()}\n"
            # )
 
         #
         # PERFILES LONGITUDINALES
         #
 
-        n_inf = resultado.get("n_perfiles_inferior") or 0
+        n_inf = perfil_inferior.get("cantidad") or 0
         n_inf_existe = False
 
         if n_inf > 0:
@@ -229,7 +238,7 @@ class IsbueService:
 
             observaciones.append(texto_inferior)
 
-        n_sup = resultado.get("n_perfiles_superior") or 0
+        n_sup = perfil_superior.get("cantidad") or 0
 
         if n_sup > 0:
             if n_inf_existe == False:
@@ -280,57 +289,57 @@ class IsbueService:
             except (TypeError, ValueError):
                 return str(valor)
 
-        if perfil_t_state.get("codigoPerfilTH1") or resultado.get("codigo_perfilTH1") or resultado.get("codigo_perfilT") or perfil_t_state.get("codigoPerfilTH2") or resultado.get("codigo_perfilTH2"):
+        if perfil_t_state.get("codigoPerfilTH1") or hilera1.get("codigo") or perfil_t.get("codigo") or perfil_t_state.get("codigoPerfilTH2") or hilera2.get("codigo"):
             observaciones.append("PERFIL TRANSVERSAL\n")
 
-        tresbolillo = perfil_t_state.get("tresbolillo", resultado.get("tresbolillo", False))
+        tresbolillo = perfil_t_state.get("tresbolillo", perfil_t.get("tresbolillo", False))
 
         if tresbolillo and (
-            perfil_t_state.get("codigoPerfilTH1") or resultado.get("codigo_perfilTH1")
+            perfil_t_state.get("codigoPerfilTH1") or hilera1.get("codigo")
         ):
-            n_hileras = perfil_t_state.get("hilerasT", resultado.get("hilerasT")) or 1
+            n_hileras = perfil_t_state.get("hilerasT", perfil_t.get("hileras")) or 1
             lineas = ["Posición: Tresbolillo", f"Nº hileras: {n_hileras}\n"]
 
-            for hilera in range(1, 3 if n_hileras > 1 else 2):
-                codigo = resultado.get(f"tipo_perfilTH{hilera}") or perfil_t_state.get(f"tipoPerfilTH{hilera}")
-                color = perfil_t_state.get(f"colorH{hilera}") or resultado.get(f"color_H{hilera}") or ""
+            for hilera, datos_hilera in enumerate((hilera1, hilera2)[:int(n_hileras)], start=1):
+                codigo = perfil_t_state.get(f"tipoPerfilTH{hilera}") or datos_hilera.get("codigo")
+                color = perfil_t_state.get(f"colorH{hilera}") or datos_hilera.get("color") or ""
                 campos = [
                     f"Código perfil: {codigo} {color}".rstrip(),
-                    f"Ancho perfil: {redondear_medida(resultado.get(f'ancho_perfilH{hilera}', perfil_t_state.get(f'anchoPerfH{hilera}')))} mm",
-                    f"Nº perfiles: {resultado.get(f'n_perfilesH{hilera}', perfil_t_state.get(f'nPerfilesH{hilera}'))}",
-                    f"Paso: {redondear_medida(resultado.get(f'paso_H{hilera}', perfil_t_state.get(f'pasoH{hilera}')))} mm",
-                    f"Margen lateral izquierdo: {redondear_medida(resultado.get(f'margen_izq_H{hilera}', perfil_t_state.get(f'margenIzqH{hilera}')))} mm",
-                    f"Margen lateral derecho: {redondear_medida(resultado.get(f'margen_der_H{hilera}', perfil_t_state.get(f'margenDerH{hilera}')))} mm\n",
+                    f"Ancho perfil: {redondear_medida(datos_hilera.get('ancho', perfil_t_state.get(f'anchoPerfH{hilera}')))} mm",
+                    f"Nº perfiles: {datos_hilera.get('cantidad', perfil_t_state.get(f'nPerfilesH{hilera}'))}",
+                    f"Paso: {redondear_medida(datos_hilera.get('paso', perfil_t_state.get(f'pasoH{hilera}')))} mm",
+                    f"Margen lateral izquierdo: {redondear_medida(datos_hilera.get('margen_izquierdo', perfil_t_state.get(f'margenIzqH{hilera}')))} mm",
+                    f"Margen lateral derecho: {redondear_medida(datos_hilera.get('margen_derecho', perfil_t_state.get(f'margenDerH{hilera}')))} mm\n",
                 ]
                 lineas.append(f"HILERA {hilera} -> " + "; ".join(campos))
 
             observaciones.append("\n".join(lineas))
 
-        elif not tresbolillo and resultado.get("codigo_perfilT"):
-            n_hileras = resultado.get("n_hileras") or 1
+        elif not tresbolillo and perfil_t.get("codigo"):
+            n_hileras = perfil_t.get("perfiles_por_fila") or 1
             etiqueta_ancho = "Ancho perfil" if n_hileras <= 1 else ""
             campos = [
                 f"Código perfil: {perfil_t_state.get('tipoPerfilT')} {color_perfilT or ''}".rstrip(),
-                f"Filas: {resultado.get('n_perfilesT')}",
+                f"Filas: {perfil_t.get('cantidad')}",
                 f"Perfiles por fila: {n_hileras}",
             ]
 
             if etiqueta_ancho:
-                campos.append(f"{etiqueta_ancho}: {redondear_medida(resultado.get('ancho_perfilT'))} mm")
+                campos.append(f"{etiqueta_ancho}: {redondear_medida(perfil_t.get('ancho'))} mm")
 
-            campos.append(f"Margen lateral: {redondear_medida(resultado.get('margen_lateral'))} mm")
+            campos.append(f"Margen lateral: {redondear_medida(perfil_t.get('margen'))} mm")
 
-            campos.append(f"Paso: {redondear_medida(resultado.get('distancia_paso'))} mm")
+            campos.append(f"Paso: {redondear_medida(perfil_t.get('paso'))} mm")
 
             if n_hileras > 1:
                 if n_hileras == 2:
                     campos.extend([
-                        f"Ancho 1: {redondear_medida(resultado.get('ancho1'))} mm",
-                        f"Ancho 2: {redondear_medida(resultado.get('ancho2'))} mm",
+                        f"Ancho 1: {redondear_medida(perfil_t.get('ancho1'))} mm",
+                        f"Ancho 2: {redondear_medida(perfil_t.get('ancho2'))} mm",
                     ])
                 else:
-                    campos.append(f"Ancho perfiles: {redondear_medida(resultado.get('ancho1'))} mm")
-                campos.append(f"Luz interior: {redondear_medida(resultado.get('luz_interior'))} mm")
+                    campos.append(f"Ancho perfiles: {redondear_medida(perfil_t.get('ancho1'))} mm")
+                campos.append(f"Luz interior: {redondear_medida(perfil_t.get('luz'))} mm")
 
             observaciones.append("Posición: Centrado\n" + "; ".join(campos))
 
@@ -338,9 +347,9 @@ class IsbueService:
         # RUNER
         #
 
-        if resultado.get("codigo_runer"):
+        if runer.get("codigo"):
 
-            n_runer = resultado.get('n_perfiles_runer')
+            n_runer = runer.get('cantidad')
 
             if n_runer > 0:
                 observaciones.append('\nRUNER\n')
@@ -348,24 +357,22 @@ class IsbueService:
                 observaciones.append(
                     f"Código Runer: {tipo_runer} {color_runer}; "
                     f"Nº Runers: {n_runer}; "
-                    f"Margen Lateral (MLR): {resultado.get('margen_runer')} mm; "
-                    f"Luz Runer (LR): {resultado.get('luz_runer')} mm; "
+                    f"Margen Lateral (MLR): {runer.get('margen')} mm; "
+                    f"Luz Runer (LR): {runer.get('luz')} mm; "
                 )
 
         #
         # ONDAS
         #
 
-        ondas_info = resultado.get("onda")
+        if onda:
 
-        if ondas_info:
-
-            codigo_onda = ondas_info.get("codigoOnda")
-            tipo_onda = (ondas_info.get("tipo") or "").strip()
-            n_filas = ondas_info.get("cantidad")
-            n_columnas = ondas_info.get("columnas")
-            comentarios = ondas_info.get("comentarios")
-            es_continua = ondas_info.get("continua")
+            codigo_onda = onda.get("codigoOnda")
+            tipo_onda = (onda.get("tipo") or "").strip()
+            n_filas = onda.get("cantidad")
+            n_columnas = onda.get("columnas")
+            comentarios = onda.get("comentarios")
+            es_continua = onda.get("continua")
 
             continuidad = ""
             if es_continua is not None:
@@ -377,13 +384,13 @@ class IsbueService:
             observaciones.append(f"- Código Onda: {identificacion_onda};")
 
             medidas = [
-                ("Base", ondas_info.get("base")),
-                ("Altura", ondas_info.get("altura")),
-                ("Ancho de la onda", ondas_info.get("anchoOnda")),
-                ("Interrupción central", ondas_info.get("luz") if n_columnas > 1 else None),
-                ("Margen lateral", ondas_info.get("margen")),
-                ("Paso", ondas_info.get("paso")),
-                ("Pisada", ondas_info.get("pisada")),
+                ("Base", onda.get("base")),
+                ("Altura", onda.get("altura")),
+                ("Ancho de la onda", onda.get("anchoOnda")),
+                ("Interrupción central", onda.get("luz") if n_columnas > 1 else None),
+                ("Margen lateral", onda.get("margen")),
+                ("Paso", onda.get("paso")),
+                ("Pisada", onda.get("pisada")),
             ]
             for etiqueta, valor in medidas:
                 if valor is not None:
@@ -398,8 +405,8 @@ class IsbueService:
         #
 
         return {
-            "product_id": state_frontend.get("banda", {}).get("banda", {}).get("id"),
-            "qty": resultado.get("cantidad_bandas"),
+            "product_id": (banda.get("articulo") or {}).get("id"),
+            "qty": banda.get("cantidad"),
             "price": resultado.get("precio_total"),
             "observation": "\n".join(observaciones)
         }
