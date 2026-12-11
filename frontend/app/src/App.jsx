@@ -10,7 +10,7 @@ import PerfilTConfigView from './pages/bandas/configuracion/PerfilTConfigView'
 import RunerConfigView from './pages/bandas/configuracion/RunerConfigView'
 import PerforacionesConfigView from './pages/bandas/configuracion/PerforacionesConfigView'
 import OndasConfigView from './pages/bandas/configuracion/OndasConfigView'
-import ResumenView from './pages/bandas/ResumenView'
+import ResumenView from './pages/bandas/ResumenView/ResumenView'
 
 import PedidosView from './pages/pedidos/PedidosView'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { añadirLineaCarrito, guardarClienteCarrito } from '../../services/api'
+import { añadirLineaCarrito, guardarClienteCarrito } from '../../../services/api'
 
 export function useAñadirLineaAlCarrito(resultado, state) {
   const navigate = useNavigate()

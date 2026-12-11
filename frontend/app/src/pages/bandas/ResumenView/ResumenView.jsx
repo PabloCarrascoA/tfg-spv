@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { anteriorRuta } from './BandaWizard'
-import { calcularPedido } from '../../services/api'
+import { anteriorRuta } from '../BandaWizard'
+import { calcularPedido } from '../../../services/api'
 import { FiCalendar, FiShoppingBag } from 'react-icons/fi'
 
 import { construirPayload } from './construirPayload'
 import { useAñadirLineaAlCarrito } from './useAñadirLineaAlCarrito'
-import ResumenBanda from './componentes-resumen/ResumenBanda'
-import ResumenPerfilLongitudinal from './componentes-resumen/ResumenPerfilLongitudinal'
-import ResumenPerfilTransversal from './componentes-resumen/ResumenPerfilTransversal'
-import ResumenRuner from './componentes-resumen/ResumenRuner'
-import ResumenPerforacion from './componentes-resumen/ResumenPerforacion'
-import ResumenOnda from './componentes-resumen/ResumenOnda'
+import ResumenBanda from '../componentes-resumen/ResumenBanda'
+import ResumenPerfilLongitudinal from '../componentes-resumen/ResumenPerfilLongitudinal'
+import ResumenPerfilTransversal from '../componentes-resumen/ResumenPerfilTransversal'
+import ResumenRuner from '../componentes-resumen/ResumenRuner'
+import ResumenPerforacion from '../componentes-resumen/ResumenPerforacion'
+import ResumenOnda from '../componentes-resumen/ResumenOnda'
 
 function ResumenView() {
   const { state } = useLocation()
