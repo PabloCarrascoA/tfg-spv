@@ -2,11 +2,10 @@ import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { anteriorRuta } from './BandaWizard'
 import { calcularPedido } from '../../services/api'
-import { añadirLineaCarrito } from '../../services/api'
-import { guardarClienteCarrito } from '../../services/api'
 import { FiCalendar, FiShoppingBag } from 'react-icons/fi'
 
 import { construirPayload } from './construirPayload'
+import { useAñadirLineaAlCarrito } from './useAñadirLineaAlCarrito'
 import ResumenBanda from './componentes-resumen/ResumenBanda'
 import ResumenPerfilLongitudinal from './componentes-resumen/ResumenPerfilLongitudinal'
 import ResumenPerfilTransversal from './componentes-resumen/ResumenPerfilTransversal'
@@ -21,32 +20,8 @@ function ResumenView() {
   const [cargando, setCargando]   = useState(true)
   const [error, setError]         = useState(null)
 
-  const [guardando, setGuardando] = useState(false)
-  const [modalAbierto, setModalAbierto] = useState(false)
-
-  function handleConfirmar() {
-    setModalAbierto(true)
-  }
-
-
-
-  // --- FUNCIÓN DE AÑADIR LÍNEA AL CARRITO ---
-
-  async function handleAñadirLinea() {
-    setModalAbierto(false)
-    setGuardando(true)
-
-    try {
-      if (state.cliente) {
-        await guardarClienteCarrito(state.cliente)
-      }
-      await añadirLineaCarrito(resultado, state)
-      navigate('/banda', { state: {cliente: state.cliente } })
-    } catch (err) {
-      console.error('Error añadiendo línea al carrito:', err)
-      setGuardando(false)
-    }
-  }
+  const { modalAbierto, guardando, abrirModal, cerrarModal, handleAñadirLinea } =
+  useAñadirLineaAlCarrito(resultado, state)
 
   useEffect(() => {
     const datos = construirPayload(state)
@@ -90,39 +65,46 @@ function ResumenView() {
             <p className="resumen-seccion-titulo">1. Banda cortada y empalme</p>
             <ResumenBanda banda={resultado.banda} configuracion={state.banda} />
           </div>
+
           <div className="resumen-seccion">
             <p className="resumen-seccion-titulo">2. Perfiles Longitudinales</p>
             <ResumenPerfilLongitudinal perfil={resultado.perfilL} configuracion={state.perfilL} />
           </div>
+
           <div className="resumen-seccion">
             <p className="resumen-seccion-titulo">3. Perfiles Transversales</p>
             <ResumenPerfilTransversal perfil={resultado.perfilT} configuracion={state.perfilT} />
           </div>
+
           <div className="resumen-seccion">
             <p className="resumen-seccion-titulo">4. Runer</p>
             <ResumenRuner runer={resultado.runer} configuracion={state.runer} />
           </div>
+
           <div className="resumen-seccion">
             <p className="resumen-seccion-titulo">5. Perforaciones</p>
             <ResumenPerforacion perforacion={resultado.perforacion} configuracion={state.perforaciones} />
           </div>
+
           <div className="resumen-seccion">
             <p className="resumen-seccion-titulo">6. Ondas</p>
             <ResumenOnda onda={resultado.onda} />
           </div>
+
         </div>
+
       </div>
 
-      {/* footer -> el botón de confirmar está pendiente*/}
+      {/* FOOTER DEL RESUMEN */}
       <div className="config-footer">
         <button className="btn-atras" onClick={() => navigate(anteriorRuta(state.seleccion, 'resumen'), { state })}>‹ Atrás</button>
-        <button className="btn-continuar" onClick={handleConfirmar} disabled={guardando}>
+        <button className="btn-continuar" onClick={abrirModal} disabled={guardando}>
           {guardando ? 'Guardando...' : 'Confirmar ›'}
         </button>
       </div>
 
       {modalAbierto && (
-        <div className="modal-overlay" onClick={() => setModalAbierto(false)}>
+        <div className="modal-overlay" onClick={cerrarModal}>
           <div className="modal-contenido" onClick={e => e.stopPropagation()}>
             <h3 className="modal-titulo">¿Quieres añadir la línea configurada al carrito?</h3>
             <div className="modal-botones">
