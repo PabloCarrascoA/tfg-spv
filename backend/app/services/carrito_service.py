@@ -48,6 +48,12 @@ def borrar_linea(db, id_linea):
     return cursor.rowcount > 0
 
 
+def retirar_lineas_enviadas(db, ids):
+    with db:
+        db.executemany("DELETE FROM carrito_lineas WHERE id = ?", [(id_linea,) for id_linea in ids])
+        db.execute("DELETE FROM cliente_carrito WHERE NOT EXISTS (SELECT 1 FROM carrito_lineas)")
+
+
 def vaciar_carrito(db):
     cursor = db.cursor()
     cursor.execute("DELETE FROM carrito_lineas")

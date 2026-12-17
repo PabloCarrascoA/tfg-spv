@@ -71,6 +71,9 @@ export async function guardarPedido(resultado, stateFrontend) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ resultado, state_frontend: stateFrontend })
   })
+  if (!res.ok) {
+    throw new Error(`Error al confirmar el envío (HTTP ${res.status})`)
+  }
   return res.json()
 }
 

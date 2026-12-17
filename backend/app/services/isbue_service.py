@@ -39,6 +39,10 @@ def post_isbue_lectura(url, **kwargs):
             logger.warning("Conexión ISBUE fallida; reintentando (2/2): %s", type(exc).__name__)
             time.sleep(0.5)
 
+class CreacionIsbueSinConfirmar(Exception):
+    pass
+
+
 class IsbueService:
 
     def __init__(self):
@@ -71,21 +75,29 @@ class IsbueService:
 
         token = self.get_token()
 
-        response = requests.post(
-            f"{API_URL}/i/{INSTALLATION_COD}/sales/create",
-            headers={
-                "Authorization": f"Bearer {token}"
-            },
-            json=body
-        )
+        try:
+            response = requests.post(
+                f"{API_URL}/i/{INSTALLATION_COD}/sales/create",
+                headers={"Authorization": f"Bearer {token}"},
+                json=body,
+                timeout=30,
+            )
+        except requests.RequestException as exc:
+            raise CreacionIsbueSinConfirmar() from exc
 
-        print("STATUS:", response.status_code)
-        print("BODY:", response.text)
-
+        if response.status_code == 408 or response.status_code >= 500:
+            raise CreacionIsbueSinConfirmar(f"HTTP {response.status_code}")
         response.raise_for_status()
 
-        return response.json()
-    
+        try:
+            respuesta = response.json()
+            if not respuesta["data"]["id"]:
+                raise ValueError("Isbue no devolvió el ID del documento")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise CreacionIsbueSinConfirmar() from exc
+
+        return respuesta
+
     def construir_linea_isbue(self, resultado, state_frontend):
 
         observaciones = []
@@ -489,6 +501,20 @@ class IsbueService:
 
         return data["data"]
     
+    def obtener_codigo_documento(self, tabla, id_documento):
+        respuesta = post_isbue_lectura(
+            f"{API_URL}/i/{INSTALLATION_COD}/list",
+            headers={"Authorization": f"Bearer {self.get_token()}"},
+            json={
+                "table": tabla,
+                "fields": "cod",
+                "where": [{"field": "id", "condition": "eq", "value": str(id_documento)}],
+                "limit": 1,
+            },
+        )
+        filas = respuesta.json().get("data") or []
+        return filas[0].get("cod") if filas else None
+
     def obtener_lineas_pedido(self, id_documento, state_frontend):
 
         token = self.get_token()
@@ -501,9 +527,10 @@ class IsbueService:
             headers={
                 "Authorization": f"Bearer {token}"
             },
+            timeout=30,
             json={
                 "table": table,
-                "fields": "id,id_documento,product_id,cape_13,cape_2",
+                "fields": "id",
                 "where": [
                     {"field": "id_documento", "condition": "eq", "value": str(id_documento)}
                 ],
@@ -560,6 +587,7 @@ class IsbueService:
             headers={
                 "Authorization": f"Bearer {token}"
             },
+            timeout=30,
             json={
                 "table": table,
                 "id": id_linea,

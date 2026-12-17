@@ -10,6 +10,13 @@ import {
   guardarPedido,
 } from '../../services/api'
 
+const titulosEnvio = {
+  completado: 'Envío completado',
+  fallido: 'Envío fallido',
+  parcial: 'Envío parcial',
+  sin_confirmar: 'Envío sin confirmar',
+}
+
 function CarritoPedidosView() {
   const navigate = useNavigate()
 
@@ -19,6 +26,8 @@ function CarritoPedidosView() {
   const [procesando, setProcesando] = useState(false)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [lineaExpandida, setLineaExpandida] = useState(null)
+  const [envio, setEnvio] = useState(null)
+  const envioBloqueado = envio !== null && envio.estado !== 'fallido'
 
   useEffect(() => {
     cargarCarrito()
@@ -73,19 +82,25 @@ function CarritoPedidosView() {
   async function handleSeleccionModal(esPresupuesto) {
     setModalAbierto(false)
     setProcesando(true)
-
-    const stateFrontend = {
-        esPresupuesto,
-    }
+    setEnvio(null)
 
     try {
-        await guardarPedido({}, stateFrontend)
-        navigate('/')
+      const resultado = await guardarPedido({}, { esPresupuesto })
+      if (!Object.hasOwn(titulosEnvio, resultado?.estado)) {
+        throw new Error('Respuesta de envío desconocida')
+      }
+      setEnvio(resultado)
+      if (resultado.estado === 'completado') cargarCarrito()
     } catch (err) {
-        console.error('Error confirmando el pedido:', err)
-        setProcesando(false)
+      console.error('Error confirmando el pedido:', err)
+      setEnvio({
+        estado: 'sin_confirmar',
+        mensaje: 'No se pudo confirmar si Isbue creó el documento.',
+      })
+    } finally {
+      setProcesando(false)
     }
-    }
+  }
 
   if (cargando) return <div className="home-view"><p>Cargando carrito...</p></div>
 
@@ -99,6 +114,16 @@ function CarritoPedidosView() {
       </div>
 
       <p className="content-subtitle">Líneas de pedidos en el carrito</p>
+
+      {envio && (
+        <div className="carrito-estado-envio" role={envio.estado === 'completado' ? 'status' : 'alert'}>
+          <strong>{titulosEnvio[envio.estado]}</strong>
+          <p>{envio.mensaje}</p>
+          {envio.codigo_documento != null && envio.codigo_documento !== '' && (
+            <p>Código del documento: {envio.codigo_documento}</p>
+          )}
+        </div>
+      )}
 
       {lineas.length === 0 ? (
         <p className="resumen-no-configurado">El carrito está vacío.</p>
@@ -146,7 +171,7 @@ function CarritoPedidosView() {
             <button
             className="btn-continuar"
             onClick={handleContinuar}
-            disabled={procesando || lineas.length === 0}
+            disabled={procesando || envioBloqueado || lineas.length === 0}
             >
             Continuar
             </button>

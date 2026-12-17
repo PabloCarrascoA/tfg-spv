@@ -1,8 +1,11 @@
 from datetime import date
-from app.services.isbue_service import IsbueService
+import logging
+
+from app.services.isbue_service import CreacionIsbueSinConfirmar, IsbueService
 from app.services import carrito_service
 
 isbue_service = IsbueService()
+logger = logging.getLogger(__name__)
 
 def get_siguiente_numero_pedido(db):
     cursor = db.cursor()
@@ -133,72 +136,77 @@ def guardar_pedido(db, resultado, state_frontend):
 
     # db.commit()
 
-    # pasar el pedido al ERP Isbue
-    
+    id_documento = None
     try:
-        # -----
-
         lineas_carrito = carrito_service.listar_lineas(db)
-
         if not lineas_carrito:
-            print("ISBUE WARNING: no hay líneas en el carrito para enviar a Isbue")
-            return
-        
+            return {"estado": "fallido", "mensaje": "El carrito está vacío."}
+
         lineas_isbue, extras = isbue_service.obtener_lineas_y_extras_carrito(lineas_carrito)
-
-        print(f"ISBUE INFO: {len(lineas_isbue)} líneas obtenidas del carrito para enviar a Isbue")
-
-        print(f"ISBUE INFO, lineas_isbue: {lineas_isbue}")
-
-        cliente_carrito = carrito_service.obtener_cliente(db)
-
-        # -----
-
         body = isbue_service.construir_body_isbue(db, lineas_isbue, state_frontend)
-
-        print(body)
-
         respuesta = isbue_service.crear_pedido(body)
-
         id_documento = respuesta["data"]["id"]
 
-        print(f"ISBUE INFO: pedido creado en Isbue con id_documento={id_documento}")
+        codigo_documento = respuesta["data"].get("cod")
+        if codigo_documento in (None, ""):
+            try:
+                codigo_documento = isbue_service.obtener_codigo_documento(body["table"], id_documento)
+            except Exception:
+                logger.exception("No se pudo consultar el código comercial del documento %s", id_documento)
 
+        tipo_documento = "presupuesto" if state_frontend.get("esPresupuesto") else "pedido"
+        mensaje_parcial = (
+            f"Isbue creó el {tipo_documento}, pero no se pudieron consultar sus líneas. "
+            "No se llegó a actualizar el ancho, el largo ni el acabado."
+        )
         lineas_creadas = isbue_service.obtener_lineas_pedido(id_documento, state_frontend)
-
-        print(lineas_creadas)
-
         if len(lineas_creadas) != len(extras):
-            print(
-                f"ISBUE WARNING: nº de líneas creadas ({len(lineas_creadas)}) "
-                f"no coincide con nº de líneas del carrito ({len(extras)}), "
-                "se aborta la actualización de medidas por seguridad."
+            return {
+                "estado": "parcial",
+                "id_documento": id_documento,
+                "codigo_documento": codigo_documento,
+                "mensaje": "Isbue creó el documento, pero devolvió un número de líneas distinto al del carrito. No se actualizaron las medidas ni los acabados.",
+            }
+
+        for numero, (linea_creada, extra) in enumerate(zip(lineas_creadas, extras), start=1):
+            mensaje_parcial = (
+                f"Isbue creó el {tipo_documento}. No se pudo confirmar la actualización de las medidas "
+                f"y el acabado de la línea {numero} de {len(extras)}. "
+                f"Líneas con actualización confirmada: {numero - 1}."
             )
-        else:
-            for linea_creada, extra in zip(lineas_creadas, extras):
+            actualizacion = isbue_service.actualizar_medidas_linea(
+                linea_creada["id"], extra.get("ancho"), extra.get("largo"),
+                state_frontend, extra.get("trabajo"), extra.get("acabado"),
+            )
+            if actualizacion is None:
+                return {
+                    "estado": "parcial",
+                    "id_documento": id_documento,
+                    "codigo_documento": codigo_documento,
+                    "mensaje": f"La línea {numero} de {len(extras)} no tenía datos de medidas, trabajo o acabado para actualizar.",
+                }
+    except CreacionIsbueSinConfirmar:
+        logger.exception("Isbue no confirmó la creación del documento")
+        return {"estado": "sin_confirmar", "mensaje": "No se pudo confirmar si Isbue creó el documento."}
+    except Exception:
+        logger.exception("Error al enviar el pedido a Isbue")
+        if id_documento is not None:
+            return {
+                "estado": "parcial",
+                "id_documento": id_documento,
+                "codigo_documento": codigo_documento,
+                "mensaje": mensaje_parcial,
+            }
+        return {"estado": "fallido", "mensaje": "No se pudo enviar el documento a Isbue."}
 
-                id_linea = linea_creada["id"]
-                ancho = extra.get("ancho")
-                largo = extra.get("largo")
-                trabajo = extra.get("trabajo")
-                acabado = extra.get("acabado")
+    mensaje = "El envío a Isbue se ha completado."
+    try:
+        carrito_service.retirar_lineas_enviadas(db, [linea["id"] for linea in lineas_carrito])
+    except Exception:
+        logger.exception("El envío se completó, pero no se pudo actualizar el carrito")
+        mensaje += " No se pudieron retirar las líneas enviadas del carrito."
 
-                print(f"ISBUE INFO: actualizando línea {id_linea} con ancho={ancho}, largo={largo}, trabajo={trabajo}, acabado={acabado}")
-
-                isbue_service.actualizar_medidas_linea(
-                    id_linea, ancho, largo, state_frontend, trabajo, acabado
-                )
-
-        carrito_service.vaciar_carrito(db)
-        carrito_service.vaciar_cliente(db)
-
-        print(respuesta)
-
-    except Exception as e:
-
-        print("ERROR ISBUE:", e)
-
-    return True
+    return {"estado": "completado", "id_documento": id_documento, "codigo_documento": codigo_documento, "mensaje": mensaje}
 
 
 def listar_pedidos(db):

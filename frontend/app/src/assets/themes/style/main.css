@@ -1668,6 +1668,10 @@ a {
   color: #4a6f8a;
 }
 
+.carrito-estado-envio {
+  margin-bottom: 16px;
+}
+
 .carrito-lineas {
   display: flex;
   flex-direction: column;
