@@ -89,7 +89,7 @@ function CarritoPedidosView() {
       if (!Object.hasOwn(titulosEnvio, resultado?.estado)) {
         throw new Error('Respuesta de envío desconocida')
       }
-      setEnvio(resultado)
+      setEnvio({ ...resultado, esPresupuesto })
       if (resultado.estado === 'completado') cargarCarrito()
     } catch (err) {
       console.error('Error confirmando el pedido:', err)
@@ -120,7 +120,7 @@ function CarritoPedidosView() {
           <strong>{titulosEnvio[envio.estado]}</strong>
           <p>{envio.mensaje}</p>
           {envio.codigo_documento != null && envio.codigo_documento !== '' && (
-            <p>Código del documento: {envio.codigo_documento}</p>
+            <p>{envio.esPresupuesto ? 'Nº de presupuesto' : 'Nº de pedido'}: {envio.codigo_documento}</p>
           )}
         </div>
       )}
