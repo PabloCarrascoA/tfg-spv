@@ -8,7 +8,7 @@ from app.api.routes import importer
 from app.api.routes import exporter
 from app.api.routes import pedidos
 from app.api.routes import clientes
-from app.api.routes import carrito
+from app.api.routes import carrito, descuentos
 
 # Crear tablas de bandas si no existe
 with get_db_connection() as conn:
@@ -102,6 +102,17 @@ with get_db_connection() as conn:
     conn.commit()
     
 
+with get_db_connection() as conn:
+    conn.execute("BEGIN IMMEDIATE")
+    conn.execute("""CREATE TABLE IF NOT EXISTS descuentos_material (
+        id INTEGER PRIMARY KEY, cliente_id INTEGER, tabla TEXT, nivel TEXT,
+        codigo_producto TEXT, descuento NUMERIC
+    )""")
+    # Los registros anteriores se consultaban por código comercial de Isbue.
+    if "clave_cliente" not in {row["name"] for row in conn.execute("PRAGMA table_info(descuentos_material)")}:
+        conn.execute("ALTER TABLE descuentos_material ADD COLUMN clave_cliente TEXT NOT NULL DEFAULT 'cod'")
+    conn.commit()
+
 app = FastAPI(
     title="Configurador Industrial API",
     description="API para configurar y gestionar productos",
@@ -129,6 +140,7 @@ app.include_router(pedidos.router)
 app.include_router(clientes.router)
 
 app.include_router(carrito.router)
+app.include_router(descuentos.router)
 
 @app.get("/")
 def read_root():

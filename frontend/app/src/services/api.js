@@ -50,7 +50,7 @@ export async function calcularPedido(datos) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(datos)
     })
-  } catch (error) {
+  } catch {
     throw new Error('No se pudo conectar con el backend')
   }
 
@@ -270,4 +270,13 @@ export async function confirmarPedidoCarrito(esPresupuesto) {
   const data = await res.json()
   if (!res.ok) throw new Error(data.detail || 'Error al confirmar el pedido')
   return data
+}
+
+export async function consultarDescuentos(ruta, opciones) {
+  const respuesta = await fetch(`${BASE_URL}/descuentos/${ruta}`, opciones)
+  const datos = await respuesta.json().catch(() => null)
+  if (!respuesta.ok || !Array.isArray(datos)) {
+    throw new Error(typeof datos?.detail === 'string' ? datos.detail : 'No se pudo completar la operación. Vuelve a intentarlo.')
+  }
+  return datos
 }

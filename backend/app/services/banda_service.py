@@ -440,7 +440,7 @@ def calcular_precio_perfil_longitudinal(db, cantidad_bandas, perfil, largo, anch
         print(
             "DEBUG descuento perfil longitudinal:",
             {
-                "cliente_id": cliente_id,
+                "cliente_id": getattr(cliente_id, "id", cliente_id),
                 "tabla": "perfiles_longitudinales",
                 "codigo_perfil": codigo_perfil,
                 "tipo_familia": perfil["tipo"],
@@ -940,7 +940,7 @@ def calcular_configuracion_completa(db, cantidad_bandas, banda, largo, ancho, ti
     codigo_perfil_inferior = perfil_inferior.codigo if perfil_inferior is not None else None
     n_perfiles_inferior = perfil_inferior.cantidad if perfil_inferior is not None else None
 
-    cliente_id = cliente.cod if cliente is not None else None
+    cliente_id = cliente
 
     # - Precio banda -
 

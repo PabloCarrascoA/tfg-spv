@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
+import AutocompleteCliente from '../../components/common/AutocompleteCliente'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getClientes, vaciarCarrito } from '../../services/api'
+import { vaciarCarrito } from '../../services/api'
 import { getClienteCarrito, vaciarClienteCarrito } from '../../services/api'
 
 
@@ -51,136 +52,6 @@ const COMPONENTES = [
 
 const COMPONENTES_VALOR_3 = ['banda', 'perfil-longitudinal']
 
-// Componente para el nombre del cliente
-
-function AutocompleteCliente({ cliente, onSeleccionar, bloqueado, onDesbloquear }) {
-
-  const [clientes, setClientes] = useState([])
-  const [errorClientes, setErrorClientes] = useState('')
-  const [texto, setTexto] = useState("")
-  const [sugerencias, setSugerencias] = useState([])
-  const [abierto, setAbierto] = useState(false)
-
-  const ref = useRef(null)
-
-  useEffect(() => {
-    getClientes()
-      .then(data => {
-        setClientes(data)
-        setErrorClientes('')
-      })
-      .catch(err => {
-        console.error('Error cargando clientes:', err)
-        setErrorClientes(err.message)
-      })
-  }, [])
-
-  useEffect(() => {
-    function handleClickFuera(e) {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setAbierto(false)
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickFuera)
-
-    return () =>
-      document.removeEventListener("mousedown", handleClickFuera)
-
-  }, [])
-
-  useEffect(() => {
-    if (bloqueado) {
-      setTexto(`— Cliente guardado: ${cliente.nombre} —`);
-    } else if (cliente) {
-      setTexto(cliente.nombre)
-    } else {
-      setTexto("")
-    }
-  }, [cliente, bloqueado])
-
-  function handleInput(e) {
-
-    const value = e.target.value
-
-    setTexto(value)
-
-    onSeleccionar(null)
-
-    if (!value) {
-      setSugerencias([])
-      setAbierto(false)
-      return
-    }
-
-    const filtrados = clientes.filter(c =>
-      c.nombre.toLowerCase().includes(value.toLowerCase())
-    )
-
-    setSugerencias(filtrados)
-    setAbierto(filtrados.length > 0)
-  }
-
-  function handleSeleccion(cliente) {
-
-    setTexto(cliente.nombre)
-
-    onSeleccionar(cliente)
-
-    setSugerencias([])
-
-    setAbierto(false)
-  }
-
-  return (
-    <div className="autocomplete-wrapper" ref={ref}>
-
-      <input
-        className="form-input"
-        type="text"
-        placeholder="Nombre del cliente (opcional)"
-        value={texto}
-        onChange={handleInput}
-        onFocus={() => sugerencias.length && setAbierto(true)}
-        disabled={bloqueado}
-      />
-
-      {errorClientes && <p role="alert" style={{ color: '#b42318', marginTop: '8px' }}>{errorClientes}</p>}
-
-      {bloqueado && (
-        <button
-          type="button"
-          className="btn-cambiar-cliente"
-          onClick={onDesbloquear}
-        >
-          Cambiar cliente
-        </button>
-      )}
-
-      {abierto && (
-
-        <ul className="autocomplete-lista">
-
-          {sugerencias.map(cliente => (
-
-            <li
-              key={cliente.id}
-              className="autocomplete-item"
-              onMouseDown={() => handleSeleccion(cliente)}
-            >
-              {cliente.nombre}
-            </li>
-
-          ))}
-
-        </ul>
-
-      )}
-
-    </div>
-  )
-}
-
 function BandaView() {
 
   const navigate = useNavigate()
@@ -188,7 +59,6 @@ function BandaView() {
 
   const [cliente, setCliente] = useState(state?.cliente ?? null)
   const [clienteBloqueado, setClienteBloqueado] = useState(false)
-  const [trabajo, setTrabajo] = useState(3)
 
   const [seleccion, setSeleccion] = useState(
     state?.seleccion ?? COMPONENTES
@@ -207,13 +77,7 @@ function BandaView() {
       .catch(err => console.error('Error cargando cliente del carrito:', err))
   }, [])
 
-  useEffect(() => {
-    const hayComponenteDeValor4 = seleccion.some(
-      id => !COMPONENTES_VALOR_3.includes(id)
-    )
-
-    setTrabajo(hayComponenteDeValor4 ? 4 : 3)
-  }, [seleccion])
+  const trabajo = seleccion.some(id => !COMPONENTES_VALOR_3.includes(id)) ? 4 : 3
 
   async function handleDesbloquearCliente() {
 

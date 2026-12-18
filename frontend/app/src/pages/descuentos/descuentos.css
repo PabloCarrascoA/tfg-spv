@@ -1,0 +1,56 @@
+.descuentos {
+  max-width: 1100px;
+  font-size: 14px;
+  color: #263d4d;
+}
+.descuentos .content-title { margin-bottom: 20px; }
+.descuentos h3 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+.descuentos section > p { margin: 16px 0; }
+.descuentos [role="alert"] { color: #a32719; margin-top: 12px; }
+.descuentos [role="status"] { color: #146649; }
+.tabla-descuentos { overflow-x: auto; margin: 20px 0; }
+.tabla-descuentos table { width: 100%; border-collapse: collapse; text-align: left; }
+.tabla-descuentos th { background: #f0f5f8; font-weight: 600; }
+.tabla-descuentos :is(th, td) { padding: 12px; border-bottom: 1px solid #e2e8ee; }
+.tabla-descuentos :is(th, td):nth-last-child(2) { text-align: right; white-space: nowrap; font-weight: 600; }
+.tabla-descuentos :is(th, td):last-child { text-align: center; width: 210px; }
+.descuentos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 7px;
+  border: 1px solid #cad6df;
+  background: white;
+  color: #345b77;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+}
+.descuentos button:hover { background: #eff5f9; }
+.descuentos .principal { background: #416682; border-color: #416682; color: white; }
+.descuentos .principal:hover { background: #304e65; }
+.descuentos button:disabled { opacity: .6; cursor: default; }
+.descuentos fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  border: none;
+  gap: 18px;
+  min-width: 0;
+}
+.descuentos label { display: grid; min-width: 0; gap: 7px; }
+.descuentos :is(input, select) { width: 100%; min-width: 0; }
+.descuentos footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.descuentos section > form { margin-top: 20px; border-top: 1px solid #e2e8ee; padding-top: 20px; }
+.descuentos dialog {
+  width: min(600px, 94vw);
+  margin: auto;
+  border: none;
+  border-radius: 14px;
+  padding: 26px;
+  color: inherit;
+}
+.descuentos dialog::backdrop { background: rgb(18 35 50 / 48%); }
+.acciones-descuento { display: flex; gap: 8px; }
+.descuentos .eliminar { color: #a32719; border-color: #e7c7c3; }
+.descuentos .eliminar:hover { background: #fff3f1; }
