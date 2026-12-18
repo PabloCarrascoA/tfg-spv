@@ -1,3 +1,4 @@
+import { useEfectoAlCambiar } from '../useEfectoAlCambiar'
 import { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { anteriorRuta, siguienteRuta, infoPaso } from '../BandaWizard'
@@ -15,50 +16,51 @@ const COLORES = [
 function PerfilTConfigView() {
   
   const { state } = useLocation()
+  const guardado = state.perfilT ?? {}
   const navigate = useNavigate()
 
   const { actual, total } = infoPaso(state.seleccion, 'perfil-transversal')
 
-  const [cantidad, setCantidad]         = useState(1)
-  const [hileras, setHileras]           = useState(1)
-  const [codigoPerfil, setCodigoPerfil] = useState('')
-  const [distancia, setDistancia]       = useState('')
-  const [ancho, setAncho]               = useState('')
-  const [margen, setMargen]             = useState('')
-  const [luz, setLuz]                   = useState('')
-  const [identico, setIdentico]         = useState(true)
-  const [centrado, setCentrado]         = useState(true)
-  const [ancho1, setAncho1]             = useState('')
-  const [ancho2, setAncho2]             = useState('')
+  const [cantidad, setCantidad]         = useState(guardado.cantidad ?? 1)
+  const [hileras, setHileras]           = useState(guardado.hileras ?? 1)
+  const [codigoPerfil, setCodigoPerfil] = useState(guardado.codigoPerfil ?? '')
+  const [distancia, setDistancia]       = useState(guardado.distancia ?? '')
+  const [ancho, setAncho]               = useState(guardado.ancho ?? '')
+  const [margen, setMargen]             = useState(guardado.margen ?? '')
+  const [luz, setLuz]                   = useState(guardado.luz ?? '')
+  const [identico, setIdentico]         = useState(guardado.identico ?? true)
+  const [centrado, setCentrado]         = useState(guardado.centrado ?? null)
+  const [ancho1, setAncho1]             = useState(guardado.ancho1 ?? '')
+  const [ancho2, setAncho2]             = useState(guardado.ancho2 ?? '')
 
   // TRESBOLILLO -> 2 HILERAS DE MOMENTO
-  const [tresbolillo, setTresbolillo]   = useState(false)
-  const [hilerasT, setHilerasT]         = useState(1)
+  const [tresbolillo, setTresbolillo]   = useState(guardado.tresbolillo ?? false)
+  const [hilerasT, setHilerasT]         = useState(guardado.hilerasT ?? 1)
 
-  const [codigoPerfilTH1, setCodigoPerfilTH1] = useState('')
-  const [anchoPerfH1, setAnchoPerfH1]   = useState('')
-  const [pasoH1, setPasoH1]             = useState('')
-  const [margenIzqH1, setMargenIzqH1]   = useState('')
-  const [margenDerH1, setMargenDerH1]   = useState('')
-  const [nPerfilesH1, setNPerfilesH1] = useState(1)
-  const [tipoPerfilTH1, setTipoPerfilTH1] = useState('')
-  const [colorH1, setColorH1] = useState('')
-
-
-  const [codigoPerfilTH2, setCodigoPerfilTH2] = useState('')
-  const [anchoPerfH2, setAnchoPerfH2]   = useState('')
-  const [pasoH2, setPasoH2]             = useState('')
-  const [margenIzqH2, setMargenIzqH2]   = useState('')
-  const [margenDerH2, setMargenDerH2]   = useState('')
-  const [nPerfilesH2, setNPerfilesH2] = useState(1)
-  const [tipoPerfilTH2, setTipoPerfilTH2] = useState('')
-  const [colorH2, setColorH2] = useState('')
+  const [codigoPerfilTH1, setCodigoPerfilTH1] = useState(guardado.codigoPerfilTH1 ?? '')
+  const [anchoPerfH1, setAnchoPerfH1]   = useState(guardado.anchoPerfH1 ?? '')
+  const [pasoH1, setPasoH1]             = useState(guardado.pasoH1 ?? '')
+  const [margenIzqH1, setMargenIzqH1]   = useState(guardado.margenIzqH1 ?? '')
+  const [margenDerH1, setMargenDerH1]   = useState(guardado.margenDerH1 ?? '')
+  const [nPerfilesH1, setNPerfilesH1] = useState(guardado.nPerfilesH1 ?? 1)
+  const [tipoPerfilTH1, setTipoPerfilTH1] = useState(guardado.tipoPerfilTH1 ?? '')
+  const [colorH1, setColorH1] = useState(guardado.colorH1 ?? '')
 
 
-  const [comentarios, setComentarios]   = useState('')
+  const [codigoPerfilTH2, setCodigoPerfilTH2] = useState(guardado.codigoPerfilTH2 ?? '')
+  const [anchoPerfH2, setAnchoPerfH2]   = useState(guardado.anchoPerfH2 ?? '')
+  const [pasoH2, setPasoH2]             = useState(guardado.pasoH2 ?? '')
+  const [margenIzqH2, setMargenIzqH2]   = useState(guardado.margenIzqH2 ?? '')
+  const [margenDerH2, setMargenDerH2]   = useState(guardado.margenDerH2 ?? '')
+  const [nPerfilesH2, setNPerfilesH2] = useState(guardado.nPerfilesH2 ?? 1)
+  const [tipoPerfilTH2, setTipoPerfilTH2] = useState(guardado.tipoPerfilTH2 ?? '')
+  const [colorH2, setColorH2] = useState(guardado.colorH2 ?? '')
 
-  const [color, setColor] = useState('')
-  const [tipoPerfilT, setTipoPerfil] = useState('')  
+
+  const [comentarios, setComentarios]   = useState(guardado.comentarios ?? '')
+
+  const [color, setColor] = useState(guardado.color ?? '')
+  const [tipoPerfilT, setTipoPerfil] = useState(guardado.tipoPerfilT ?? '')
 
   // --- datos de la API ---
 
@@ -163,7 +165,7 @@ function PerfilTConfigView() {
 
     // RESET DE LOS ANCHOS Y LA LUZ SI SE CAMBIA EL Nº DE HILERAS (PERFILT NORMAL) 
 
-    useEffect(() => {
+    useEfectoAlCambiar(() => {
       if (hileras > 2) {
         setIdentico(true)
       }
@@ -175,13 +177,13 @@ function PerfilTConfigView() {
     }, [hileras])
 
   
-    useEffect(() => {
+    useEfectoAlCambiar(() => {
       setCentrado(null)
     }, [hileras, identico])
 
     // RESET DE LOS VALORES GLOBALES SI SE CAMBIA DE TRESBOLILLO A NORMAL
 
-    useEffect(() => {
+    useEfectoAlCambiar(() => {
       if (tresbolillo === true) {
         setAncho('')
         setCantidad(1)
@@ -212,7 +214,7 @@ function PerfilTConfigView() {
 
     // RESET DE LOS VALORES SI SE CAMBIA EL Nº DE HILERAS (PERFILT TRESBOLILLO)
 
-    useEffect(() => {
+    useEfectoAlCambiar(() => {
       if (hilerasT === 1) {
         setNPerfilesH2(1)
         setCodigoPerfilTH2('')
@@ -280,12 +282,12 @@ function PerfilTConfigView() {
 
     // RESET DE MÁRGENES AL CAMBIAR EL ANCHO DEL PERFIL (PERFILT TRESBOLILLO)
 
-    useEffect(() => {
+    useEfectoAlCambiar(() => {
       setMargenIzqH1('')
       setMargenDerH1('')
     }, [anchoPerfH1])
 
-    useEffect(() => {
+    useEfectoAlCambiar(() => {
       setMargenIzqH2('')
       setMargenDerH2('')
     }, [anchoPerfH2])
@@ -319,6 +321,44 @@ function PerfilTConfigView() {
 
 
     return false
+  }
+
+  const estadoPaso = {
+    ...state,
+    perfilT: {
+      codigoPerfil,
+      cantidad,
+      distancia,
+      ancho,
+      margen,
+      hileras,
+      identico,
+      centrado,
+      ancho1,
+      ancho2,
+      luz,
+      tresbolillo,
+      codigoPerfilTH1,
+      tipoPerfilTH1,
+      colorH1,
+      codigoPerfilTH2,
+      tipoPerfilTH2,
+      colorH2,
+      hilerasT,
+      anchoPerfH1,
+      pasoH1,
+      margenIzqH1,
+      margenDerH1,
+      nPerfilesH1,
+      anchoPerfH2,
+      pasoH2,
+      margenIzqH2,
+      margenDerH2,
+      nPerfilesH2,
+      comentarios,
+      color,
+      tipoPerfilT
+    },
   }
 
   function handleSiguiente() {
@@ -359,49 +399,11 @@ function PerfilTConfigView() {
     // setDistancia(distancia.toFixed(2))
 
     const ruta = siguienteRuta(state.seleccion, 'perfil-transversal')
-    navigate(ruta, {
-        state: {
-        ...state,
-        perfilT: {
-            codigoPerfil,
-            cantidad,
-            distancia,
-            ancho,
-            margen,
-            hileras,
-            identico,
-            centrado,
-            ancho1,
-            ancho2,
-            luz,
-            tresbolillo,
-            codigoPerfilTH1,
-            tipoPerfilTH1,
-            colorH1,
-            codigoPerfilTH2,
-            tipoPerfilTH2,
-            colorH2,
-            hilerasT,
-            anchoPerfH1,
-            pasoH1,
-            margenIzqH1,
-            margenDerH1,
-            nPerfilesH1,
-            anchoPerfH2,
-            pasoH2,
-            margenIzqH2,
-            margenDerH2,
-            nPerfilesH2,
-            comentarios,
-            color,
-            tipoPerfilT
-        }
-        }
-    })
+    navigate(ruta, { state: estadoPaso })
     }
 
   function handleAtras() {
-    navigate(anteriorRuta(state.seleccion, 'perfil-transversal'), { state })
+    navigate(anteriorRuta(state.seleccion, 'perfil-transversal'), { state: estadoPaso })
   }
 
   return (

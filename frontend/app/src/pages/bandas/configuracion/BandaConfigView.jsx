@@ -48,23 +48,24 @@ function calcularAnchoAjustado(valor) {
 
 function BandaConfigView() {
   const { state } = useLocation()
+  const guardado = state.banda ?? {}
   const navigate = useNavigate()
   const { actual, total } = infoPaso(state.seleccion, 'banda')
 
   // --- estado del formulario ---
-  const [cantidad, setCantidad]               = useState(1)
-  const [ancho, setAncho]                     = useState('')
-  const [longitud, setLongitud]               = useState('')
+  const [cantidad, setCantidad]               = useState(guardado.cantidad ?? 1)
+  const [ancho, setAncho]                     = useState(guardado.ancho ?? '')
+  const [longitud, setLongitud]               = useState(guardado.longitud ?? '')
   const [codigoBanda, setCodigoBanda]         = useState('')
-  const [tipoEmpalme, setTipoEmpalme]         = useState('')
-  const [subtipoEmpalme, setSubtipoEmpalme]   = useState('')
-  const [precioEmpalme, setPrecioEmpalme]     = useState(null)
-  const [comentarios, setComentarios]         = useState('')
+  const [tipoEmpalme, setTipoEmpalme]         = useState(guardado.tipoEmpalme ?? '')
+  const [subtipoEmpalme, setSubtipoEmpalme]   = useState(guardado.subtipoEmpalme ?? '')
+  const [precioEmpalme, setPrecioEmpalme]     = useState(guardado.precioEmpalme ?? null)
+  const [comentarios, setComentarios]         = useState(guardado.comentarios ?? '')
 
-  const [color, setColor] = useState('')
+  const [color, setColor] = useState(guardado.color ?? '')
 
   // --- datos de la API ---
-  const [banda, setBanda] = useState(null)
+  const [banda, setBanda] = useState(guardado.banda ?? null)
   const [bandas, setBandas] = useState([])
 
   const [subtipos, setSubtipos] = useState([])
@@ -94,8 +95,6 @@ function BandaConfigView() {
   useEffect(() => {
     if (!tipoEmpalme) return
 
-    setSubtipoEmpalme('')
-    setPrecioEmpalme(null)
     setSubtipos([])
 
     if (tipoEmpalme === 'banda-abierta') {
@@ -123,6 +122,23 @@ function BandaConfigView() {
 
   const acabado = ACABADO_POR_EMPALME[tipoEmpalme] ?? null
 
+  const estadoPaso = {
+    ...state,
+    banda: {
+      banda,
+      cantidad,
+      ancho,
+      anchoAjustado,
+      longitud,
+      tipoEmpalme,
+      subtipoEmpalme,
+      acabado,
+      precioEmpalme,
+      color,
+      comentarios,
+    },
+  }
+
   function handleSiguiente() {
 
     console.log('banda:', banda, 'acabado:', acabado, "tipo artículo:", banda?.tipo)
@@ -136,28 +152,11 @@ function BandaConfigView() {
     }
 
     const ruta = siguienteRuta(state.seleccion, 'banda')
-    navigate(ruta, {
-      state: {
-        ...state,
-        banda: {
-          banda,
-          cantidad,
-          ancho,
-          anchoAjustado,
-          longitud,
-          tipoEmpalme,
-          subtipoEmpalme,
-          acabado,
-          precioEmpalme,
-          color,
-          comentarios,
-        }
-      }
-    })
+    navigate(ruta, { state: estadoPaso })
   }
 
   function handleAtras() {
-    navigate(anteriorRuta(state.seleccion, 'banda'), { state })
+    navigate(anteriorRuta(state.seleccion, 'banda'), { state: estadoPaso })
   }
 
   return (
@@ -211,7 +210,11 @@ function BandaConfigView() {
               <select
                 className="form-select"
                 value={tipoEmpalme}
-                onChange={e => setTipoEmpalme(e.target.value)}
+                onChange={e => {
+                  setTipoEmpalme(e.target.value)
+                  setSubtipoEmpalme('')
+                  setPrecioEmpalme(null)
+                }}
               >
                 <option value="">- Seleccione un tipo -</option>
                 {TIPOS_EMPALME.map(tipo => (

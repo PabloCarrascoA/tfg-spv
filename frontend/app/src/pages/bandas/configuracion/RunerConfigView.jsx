@@ -15,6 +15,7 @@ const COLORES = [
 function RunerConfigView() {
 
   const { state } = useLocation()
+  const guardado = state.runer ?? {}
   const navigate = useNavigate()
 
   const { actual, total } = infoPaso(state.seleccion, 'runer')
@@ -28,14 +29,14 @@ function RunerConfigView() {
   const runersDisponibles = materialRuner
     ? runers.filter(runer => String(runer.material ?? '').trim().toUpperCase() === materialRuner)
     : runers
-  const [codigoRuner, setCodigoRuner]   = useState('')
-  const [cantidad, setCantidad]         = useState(2)
-  const [luz, setLuz]                   = useState('')
-  const [margen, setMargen]             = useState('')
-  const [comentarios, setComentarios]   = useState('')
+  const [codigoRuner, setCodigoRuner]   = useState(guardado.codigoRuner ?? '')
+  const [cantidad, setCantidad]         = useState(guardado.cantidad ?? 2)
+  const [luz, setLuz]                   = useState(guardado.luz ?? '')
+  const [margen, setMargen]             = useState(guardado.margen ?? '')
+  const [comentarios, setComentarios]   = useState(guardado.comentarios ?? '')
 
-  const [color, setColor]               = useState('')
-  const [tipo, setTipoRuner]             = useState('')
+  const [color, setColor]               = useState(guardado.color ?? '')
+  const [tipo, setTipoRuner]             = useState(guardado.tipo ?? '')
 
   // ancho del runer
 
@@ -103,6 +104,20 @@ function RunerConfigView() {
     },
   }
 
+  const estadoPaso = {
+    ...estadoActualizado,
+    runer: {
+      codigoRuner,
+      cantidad,
+      luz,
+      margen,
+      anchoRuner,
+      comentarios,
+      color,
+      tipo,
+    },
+  }
+
   function handleSiguiente() {
     if (!Number.isFinite(anchoBanda) || anchoBanda <= 0 ||
         !Number.isFinite(largoBanda) || largoBanda <= 0) {
@@ -114,25 +129,11 @@ function RunerConfigView() {
         return alert('Asegúrese de haber elegido un código de runer')
     }
     const ruta = siguienteRuta(state.seleccion, 'runer')
-    navigate(ruta, {
-      state: {
-        ...estadoActualizado,
-        runer: {
-          codigoRuner,
-          cantidad,
-          luz,
-          margen,
-          anchoRuner,
-          comentarios,
-          color,
-          tipo,
-        }
-      }
-    })
+    navigate(ruta, { state: estadoPaso })
   }
 
   function handleAtras() {
-    navigate(anteriorRuta(state.seleccion, 'runer'), { state: estadoActualizado })
+    navigate(anteriorRuta(state.seleccion, 'runer'), { state: estadoPaso })
   }
 
   return (

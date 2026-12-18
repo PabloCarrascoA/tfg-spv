@@ -15,6 +15,7 @@ const COLORES = [
 
 function OndaConfigView() {
   const { state } = useLocation()
+  const guardado = state.onda ?? {}
   const navigate = useNavigate()
 
   const { actual, total } = infoPaso(state.seleccion, 'ondas')
@@ -25,24 +26,24 @@ function OndaConfigView() {
     ? ondas.filter(onda => String(onda.material ?? '').trim().toUpperCase() === materialBanda)
     : ondas
 
-  const [codigoOnda, setCodigoOnda]     = useState('')
-  const [cantidad, setCantidad]         = useState(1)
-  const [continua, setContinua]         = useState(null)
-  const [base, setBase]                 = useState('')
-  const [altura, setAltura]             = useState('')
-  const [anchoOndaTotal, setAnchoOndaTotal]       = useState('')
-  const [pisada, setPisada]             = useState('')
-  const [comentarios, setComentarios]   = useState('')
-  const [color, setColor]               = useState('')
+  const [codigoOnda, setCodigoOnda]     = useState(guardado.codigoOnda ?? '')
+  const [cantidad, setCantidad]         = useState(guardado.cantidad ?? 1)
+  const [continua, setContinua]         = useState(guardado.continua ?? null)
+  const [base, setBase]                 = useState(guardado.base ?? '')
+  const [altura, setAltura]             = useState(guardado.altura ?? '')
+  const [anchoOndaTotal, setAnchoOndaTotal]       = useState(guardado.anchoOndaTotal ?? '')
+  const [pisada, setPisada]             = useState(guardado.pisada ?? '')
+  const [comentarios, setComentarios]   = useState(guardado.comentarios ?? '')
+  const [color, setColor]               = useState(guardado.color ?? '')
 
-  const [pasoIntroducido, setPasoIntroducido] = useState('')
-  const [pasoReal, setPasoReal]         = useState('')
-  const [referenciaPaso, setReferenciaPaso] = useState('cantidad')
-  const [columnas, setColumnas]         = useState(1)
-  const [margen, setMargen]             = useState('')
-  const [luz, setLuz]                   = useState('')
-  const [anchoOnda, setAnchoOnda]       = useState('')
-  const [referenciaAncho, setReferenciaAncho] = useState('ancho')
+  const [pasoIntroducido, setPasoIntroducido] = useState(guardado.pasoIntroducido ?? '')
+  const [pasoReal, setPasoReal]         = useState(guardado.paso ?? '')
+  const [referenciaPaso, setReferenciaPaso] = useState(guardado.referenciaPaso ?? 'cantidad')
+  const [columnas, setColumnas]         = useState(guardado.columnas ?? 1)
+  const [margen, setMargen]             = useState(guardado.margen ?? '')
+  const [luz, setLuz]                   = useState(guardado.luz ?? '')
+  const [anchoOnda, setAnchoOnda]       = useState(guardado.anchoOnda ?? '')
+  const [referenciaAncho, setReferenciaAncho] = useState(guardado.referenciaAncho ?? 'ancho')
 
   const anchoBanda = Number(state.banda?.ancho)
   const largoBanda = Number(state.banda?.longitud)
@@ -113,6 +114,29 @@ function OndaConfigView() {
   )
   const margenIncompatible = margen !== '' && (Number(margen) < 0 || Number(margen) * 2 >= anchoBanda)
 
+  const estadoPaso = {
+    ...state,
+    onda: {
+      codigoOnda,
+      cantidad,
+      continua,
+      base,
+      altura,
+      anchoOndaTotal,
+      anchoOnda,
+      columnas,
+      margen,
+      luz: columnas > 1 ? luz : '',
+      paso: pasoReal,
+      pasoIntroducido,
+      pisada,
+      comentarios,
+      color,
+      referenciaPaso,
+      referenciaAncho,
+    },
+  }
+
   function handleSiguiente() {
 
     if (alturaFueraDeRango || baseMayorQueLargoBanda || anchoOndaTotalMayorQueAnchoBanda || luzIncompatible || margenIncompatible) {
@@ -128,31 +152,11 @@ function OndaConfigView() {
     }
 
     const ruta = siguienteRuta(state.seleccion, 'ondas')
-    navigate(ruta, {
-      state: {
-        ...state,
-        onda: {
-          codigoOnda,
-          cantidad,
-          continua,
-          base,
-          altura,
-          anchoOndaTotal,
-          anchoOnda,
-          columnas,
-          margen,
-          luz: columnas > 1 ? luz : '',
-          paso: pasoReal,
-          pasoIntroducido,
-          pisada,
-          comentarios,
-        }
-      }
-    })
+    navigate(ruta, { state: estadoPaso })
   }
 
   function handleAtras() {
-    navigate(anteriorRuta(state.seleccion, 'ondas'), { state })
+    navigate(anteriorRuta(state.seleccion, 'ondas'), { state: estadoPaso })
   }
 
   return (

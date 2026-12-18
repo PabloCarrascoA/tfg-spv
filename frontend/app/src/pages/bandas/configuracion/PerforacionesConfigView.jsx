@@ -9,36 +9,37 @@ const TIPOS_MALLA = [
 
 function PerforacionesConfigView() {
   const { state } = useLocation()
+  const guardado = state.perforaciones ?? {}
   const navigate = useNavigate()
 
   const { actual, total } = infoPaso(state.seleccion, 'perforaciones')
 
-  const [agujerosPorFila, setAgujerosPorFila] = useState(1)
-  const [filas, setFilas]                     = useState(1)
-  const [diametro, setDiametro]               = useState('')
-  const [tipoMalla, setTipoMalla]             = useState('')
-  const [distanciaPaso, setDistanciaPaso]     = useState('')
-  const [comentarios, setComentarios]         = useState('')
+  const [agujerosPorFila, setAgujerosPorFila] = useState(guardado.agujerosPorFila ?? 1)
+  const [filas, setFilas]                     = useState(guardado.filas ?? 1)
+  const [diametro, setDiametro]               = useState(guardado.diametro ?? '')
+  const [tipoMalla, setTipoMalla]             = useState(guardado.tipoMalla ?? '')
+  const [distanciaPaso, setDistanciaPaso]     = useState(guardado.distanciaPaso ?? '')
+  const [comentarios, setComentarios]         = useState(guardado.comentarios ?? '')
+
+  const estadoPaso = {
+    ...state,
+    perforaciones: {
+      agujerosPorFila,
+      filas,
+      diametro,
+      tipoMalla,
+      distanciaPaso,
+      comentarios
+    },
+  }
 
   function handleSiguiente() {
     const ruta = siguienteRuta(state.seleccion, 'perforaciones')
-    navigate(ruta, { state:
-        {
-            ...state,
-            perforaciones: {
-                agujerosPorFila,
-                filas,
-                diametro,
-                tipoMalla,
-                distanciaPaso,
-                comentarios
-            }
-        }
-     })
+    navigate(ruta, { state: estadoPaso })
   }
 
   function handleAtras() {
-    navigate(anteriorRuta(state.seleccion, 'perforaciones'), { state })
+    navigate(anteriorRuta(state.seleccion, 'perforaciones'), { state: estadoPaso })
   }
 
   return (

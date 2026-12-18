@@ -1,3 +1,4 @@
+import { useEfectoAlCambiar } from '../useEfectoAlCambiar'
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { anteriorRuta, siguienteRuta, infoPaso } from '../BandaWizard'
@@ -66,7 +67,7 @@ function BloquePerfilL({ label, perfil, setPerfil, perfiles, anchoBanda }) {
     })
   }, [perfil.extremos, perfil.cantidad, anchoBanda, anchoPerfil])
 
-  useEffect(() => {
+  useEfectoAlCambiar(() => {
     setPerfil(p => ({
       ...p,
       distanciaBordeCentro: '',
@@ -79,7 +80,7 @@ function BloquePerfilL({ label, perfil, setPerfil, perfiles, anchoBanda }) {
     }))
   }, [perfil.codigo])
 
-  useEffect(() => {
+  useEfectoAlCambiar(() => {
     if (perfil.cantidad !== 1) return
 
     setPerfil(p => ({
@@ -484,6 +485,7 @@ function BloquePerfilL({ label, perfil, setPerfil, perfiles, anchoBanda }) {
 
 function PerfilLConfigView() {
   const { state } = useLocation()
+  const guardado = state.perfilL ?? {}
   const navigate = useNavigate()
 
   const { actual, total } = infoPaso(state.seleccion, 'perfil-longitudinal')
@@ -501,7 +503,7 @@ function PerfilLConfigView() {
     return tipo.includes('K') || /^(8\s*X\s*8|12\s*X\s*12)$/.test(tipo)
   })
 
-  const [inferior, setInferior] = useState({
+  const [inferior, setInferior] = useState(guardado.inferior ?? {
     activo: false,
     codigo: '',
     cantidad: 1,
@@ -515,7 +517,7 @@ function PerfilLConfigView() {
     color: '',
     acotado: '',
   })
-  const [superior, setSuperior] = useState({
+  const [superior, setSuperior] = useState(guardado.superior ?? {
     activo: false,
     codigo: '',
     cantidad: 1,
@@ -529,7 +531,7 @@ function PerfilLConfigView() {
     color: '',
     acotado: '',
   })
-  const [comentarios, setComentarios] = useState('')
+  const [comentarios, setComentarios] = useState(guardado.comentarios ?? '')
 
   const perfilSeleccionadoInferior = perfilesInferiores.find(perf => perf.codigo === inferior.codigo)
   const anchoPerfilInferior = parseFloat(perfilSeleccionadoInferior?.ancho)
@@ -561,7 +563,7 @@ function PerfilLConfigView() {
         setInferior(p => ({ ...p, distanciaBordeCentro: bordeCentro >= 0 ? String(bordeCentro) : '' }))
       }
     }
-  }, [inferior.centrado, inferior.cantidad, inferior.distancia, anchoBanda, inferior.activo])
+  }, [inferior.centrado, inferior.cantidad, inferior.distancia, anchoBanda, inferior.activo, anchoPerfilInferior])
 
   // --- autocalculo distanciaBordeCentro superior ---
 
@@ -579,7 +581,7 @@ function PerfilLConfigView() {
         setSuperior(p => ({ ...p, distanciaBordeCentro: bordeCentro >= 0 ? String(bordeCentro) : '' }))
       }
     }
-  }, [superior.centrado, superior.cantidad, superior.distancia, anchoBanda, superior.activo])
+  }, [superior.centrado, superior.cantidad, superior.distancia, anchoBanda, superior.activo, anchoPerfilSuperior])
 
   
   const formatearMedida = (valor) => {
@@ -591,6 +593,21 @@ function PerfilLConfigView() {
     return numero.toFixed(2)
   }
   
+  const estadoPaso = {
+    ...state,
+    perfilL: {
+      inferior,
+      superior,
+      comentarios,
+      tipoPerfilSuperior: superior.tipo,
+      tipoPerfilInferior: inferior.tipo,
+      colorPerfilSuperior: superior.color,
+      colorPerfilInferior: inferior.color,
+      acotacionSuperior: superior.acotado,
+      acotacionInferior: inferior.acotado,
+    },
+  }
+
   function handleSiguiente() {
 
     /*
@@ -608,26 +625,11 @@ function PerfilLConfigView() {
     }
 
     const ruta = siguienteRuta(state.seleccion, 'perfil-longitudinal')
-    navigate(ruta, {
-      state: {
-        ...state,
-        perfilL: {
-          inferior,
-          superior,
-          comentarios,
-          tipoPerfilSuperior: superior.tipo,
-          tipoPerfilInferior: inferior.tipo,
-          colorPerfilSuperior: superior.color,
-          colorPerfilInferior: inferior.color,
-          acotacionSuperior: superior.acotado,
-          acotacionInferior: inferior.acotado,
-        }
-      }
-    })
+    navigate(ruta, { state: estadoPaso })
   }
 
   function handleAtras() {
-    navigate(anteriorRuta(state.seleccion, 'perfil-longitudinal'), { state })
+    navigate(anteriorRuta(state.seleccion, 'perfil-longitudinal'), { state: estadoPaso })
   }
 
   return (
