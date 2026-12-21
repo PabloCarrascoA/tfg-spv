@@ -27,6 +27,15 @@ def iniciar():
             INSERT INTO tarifas_preparacion VALUES (73, 'perfiles_longitudinales', 25);
         """)
 
+    # Solo se registra en este servidor, que usa la base de datos temporal.
+    @app.post("/e2e/reiniciar", status_code=204)
+    def reiniciar():
+        with get_db_connection() as db:
+            db.execute("DELETE FROM carrito_lineas")
+            db.execute("DELETE FROM cliente_carrito")
+            db.execute("DELETE FROM descuentos_material")
+            db.commit()
+
     cliente = {"id": "910", "cod": "73", "nombre": "Cliente E2E"}
     banda = {
         "id": "81", "cod": "41", "codigo_barras": "40009",

@@ -12,7 +12,12 @@ async function seleccionar(page, placeholder, texto) {
   await opcion.click()
 }
 
-test('el descuento de familia se aplica al material de los perfiles y llega al carrito', async ({ page }) => {
+test.beforeEach(async ({ request }) => {
+  const reinicio = await request.post('/api/e2e/reiniciar')
+  expect(reinicio.status()).toBe(204)
+})
+
+test('perfiles longitudinales con descuento del 15 %', async ({ page }) => {
   await test.step('Crear el descuento del 15 % para K-10 LISO', async () => {
     await page.goto('/descuentos')
     await seleccionar(page, /Buscar cliente/i, 'Cliente E2E')
@@ -25,8 +30,24 @@ test('el descuento de familia se aplica al material de los perfiles y llega al c
     await expect(page.getByRole('row').filter({ hasText: 'K-10 LISO' })).toContainText('15 %')
   })
 
+  await comprobarPedido(page, { material: 34, perfiles: 69, total: 119 })
+})
+
+test('perfiles longitudinales sin descuento', async ({ page }) => {
+  await page.goto('/')
+  await comprobarPedido(page, { material: 40, perfiles: 75, total: 125 })
+})
+
+function comprobarPrecio(concepto, esperado, obtenido) {
+  const mensaje = `${concepto} — Se esperaba ${esperado} € y la prueba ha obtenido ${obtenido} €.`
+  console.log(mensaje)
+  expect.soft(obtenido, mensaje).toBe(esperado)
+}
+
+async function comprobarPedido(page, esperado) {
+  console.log(test.info().title)
   await test.step('Configurar una banda abierta de 1 × 5 m para el mismo cliente', async () => {
-    await page.getByRole('link', { name: 'Configurar pedido' }).click()
+    await page.getByRole('navigation').getByRole('link', { name: 'Configurar pedido' }).click()
     await seleccionar(page, /Nombre del cliente/i, 'Cliente E2E')
     await page.getByRole('heading', { name: 'Perfil longitudinal' }).click()
     await page.getByRole('button', { name: /Continuar con la configuración/ }).click()
@@ -47,15 +68,17 @@ test('el descuento de familia se aplica al material de los perfiles y llega al c
     await page.getByRole('button', { name: /Siguiente/ }).click()
     const respuesta = await calculo
     expect(respuesta.ok(), await respuesta.text()).toBeTruthy()
-    // 2 × 5 m × 4 €/m × 0,85 = 34 €. Soldadura 10 € y una preparación de 25 €.
-    expect(await respuesta.json()).toMatchObject({
-      cliente: { id: '910', cod: '73' },
-      banda: { precio: 50, precio_empalme: 0 },
-      perfilL: { precio_material: 34, precio_soldadura: 10, precio_final: 69 },
-      precio_total: 119,
-    })
-    await expect(page.getByText('Precio perfil superior: 69 €')).toBeVisible()
-    await expect(page.locator('.resumen-precio-total strong')).toHaveText('119 €')
+    const resultado = await respuesta.json()
+    expect(resultado.cliente).toMatchObject({ id: '910', cod: '73' })
+    comprobarPrecio('Banda', 50, resultado.banda.precio)
+    comprobarPrecio('Empalme', 0, resultado.banda.precio_empalme)
+    comprobarPrecio('Material de perfiles', esperado.material, resultado.perfilL.precio_material)
+    // Dos perfiles de 5 m a 1 €/m, sin descuento de soldadura.
+    comprobarPrecio('Soldadura', 10, resultado.perfilL.precio_soldadura)
+    comprobarPrecio('Perfiles con preparación', esperado.perfiles, resultado.perfilL.precio_final)
+    comprobarPrecio('Total calculado', esperado.total, resultado.precio_total)
+    await expect.soft(page.getByText(`Precio perfil superior: ${esperado.perfiles} €`)).toBeVisible()
+    await expect.soft(page.locator('.resumen-precio-total strong')).toHaveText(`${esperado.total} €`)
   })
 
   await test.step('Confirmar la línea y comprobar el carrito tras recargar', async () => {
@@ -66,6 +89,10 @@ test('el descuento de familia se aplica al material de los perfiles y llega al c
     await expect(page).toHaveURL(/\/carrito$/)
     await page.reload()
     await expect(page.locator('.carrito-cliente')).toContainText('Cliente E2E')
-    await expect(page.locator('.carrito-linea-precio')).toHaveText(['€ 119'])
+    const precio = page.locator('.carrito-linea-precio')
+    await expect(precio).toHaveCount(1)
+    const texto = await precio.innerText()
+    expect(texto).toMatch(/^€\s*\d+([.,]\d+)?$/)
+    comprobarPrecio('Total del carrito', esperado.total, Number(texto.slice(1).replace(',', '.')))
   })
-})
+}

@@ -36,7 +36,6 @@ function App() {
           <Route path="/banda/configurar/ondas" element={<OndasConfigView />} />
           <Route path="/resumen" element={<ResumenView />}/>
           <Route path="/descuentos" element={<DescuentosView />} />
-          <Route path="/pedidos" element={<PedidosView />}/>
           <Route path="/importer" element={<ImporterView />}/>
           <Route path="/exporter" element={<ExporterView />}/>
           <Route path="/carrito" element={<CarritoPedidosView />}/>
