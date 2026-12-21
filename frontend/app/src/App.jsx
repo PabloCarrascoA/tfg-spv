@@ -14,8 +14,6 @@ import PerforacionesConfigView from './pages/bandas/configuracion/PerforacionesC
 import OndasConfigView from './pages/bandas/configuracion/OndasConfigView'
 import ResumenView from './pages/bandas/ResumenView/ResumenView'
 
-import PedidosView from './pages/pedidos/PedidosView'
-
 import ImporterView from './pages/importer/ImporterView'
 
 import ExporterView from './pages/exporter/ExporterView'

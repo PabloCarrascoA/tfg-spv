@@ -65,41 +65,15 @@ export async function calcularPedido(datos) {
 
 // Funciones de pedidos
 
-export async function guardarPedido(resultado, stateFrontend) {
+export async function guardarPedido(stateFrontend) {
   const res = await fetch(`${BASE_URL}/pedidos`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ resultado, state_frontend: stateFrontend })
+    body: JSON.stringify({ state_frontend: stateFrontend })
   })
   if (!res.ok) {
     throw new Error(`Error al confirmar el envío (HTTP ${res.status})`)
   }
-  return res.json()
-}
-
-export async function getPedidos() {
-  const res = await fetch(`${BASE_URL}/pedidos`)
-  return res.json()
-}
-
-export async function getDetallePedido(id) {
-  const res = await fetch(`${BASE_URL}/pedidos/${id}`)
-  return res.json()
-}
-
-export async function actualizarEstadoPedido(id, estado) {
-  const res = await fetch(`${BASE_URL}/pedidos/${id}/estado`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ estado })
-  })
-  return res.json()
-}
-
-export async function eliminarPedido(id) {
-  const res = await fetch(`${BASE_URL}/pedidos/${id}`, {
-    method: 'DELETE'
-  })
   return res.json()
 }
 
