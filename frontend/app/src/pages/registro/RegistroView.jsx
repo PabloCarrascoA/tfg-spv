@@ -18,7 +18,7 @@ function documento(fila) {
   return fila.cod_pedido ? `${tipo} nº ${fila.cod_pedido}` : `${tipo} sin código`
 }
 
-function Observaciones({ fila, cerrar }) {
+function Observaciones({ envio, linea, cerrar }) {
   const dialogo = useRef(null)
   const [texto, setTexto] = useState(null)
   const [error, setError] = useState('')
@@ -26,11 +26,11 @@ function Observaciones({ fila, cerrar }) {
   useEffect(() => {
     dialogo.current.showModal()
     let activo = true
-    consultarRegistro(`/${fila.id}/observaciones`)
+    consultarRegistro(`/${linea.id}/observaciones`)
       .then(datos => { if (activo) setTexto(datos.observaciones) })
       .catch(err => { if (activo) setError(err.message) })
     return () => { activo = false }
-  }, [fila.id])
+  }, [linea.id])
 
   return (
     <dialog ref={dialogo} aria-labelledby="titulo-observaciones" onCancel={cerrar}>
@@ -38,8 +38,8 @@ function Observaciones({ fila, cerrar }) {
         <h3 id="titulo-observaciones">Observaciones de la línea</h3>
         <button aria-label="Cerrar" onClick={cerrar}><FiX /></button>
       </header>
-      <p>{fila.nombre_cliente} · {documento(fila)}</p>
-      <p>{fila.banda}</p>
+      <p>{envio.nombre_cliente} · {documento(envio)}</p>
+      <p>{linea.banda}</p>
       {error ? <p role="alert">{error}</p> :
         <pre>{texto === null ? 'Cargando…' : texto || 'Sin observaciones.'}</pre>}
     </dialog>
@@ -47,7 +47,7 @@ function Observaciones({ fila, cerrar }) {
 }
 
 export default function RegistroView() {
-  const [filas, setFilas] = useState(null)
+  const [envios, setEnvios] = useState(null)
   const [cliente, setCliente] = useState(null)
   const [tipo, setTipo] = useState('')
   const [descendente, setDescendente] = useState(true)
@@ -58,18 +58,21 @@ export default function RegistroView() {
   useEffect(() => {
     let activo = true
     consultarRegistro()
-      .then(datos => { if (activo) setFilas(datos) })
+      .then(datos => { if (activo) setEnvios(datos) })
       .catch(err => { if (activo) setError(err.message) })
     return () => { activo = false }
   }, [])
 
-  async function eliminar(fila) {
-    if (!window.confirm(`¿Eliminar la línea de ${fila.banda} de ${documento(fila)} y sus observaciones del registro local? El documento de Isbue se conserva.`)) return
+  async function eliminar(envio, linea) {
+    if (!window.confirm(`¿Eliminar la línea de ${linea.banda} de ${documento(envio)} y sus observaciones del registro local? El documento de Isbue se conserva.`)) return
     setBorrando(true)
     setError('')
     try {
-      await consultarRegistro('/' + fila.id, 'DELETE')
-      setFilas(previas => previas.filter(item => item.id !== fila.id))
+      await consultarRegistro('/' + linea.id, 'DELETE')
+      setEnvios(previos => previos.map(item => {
+        if (item.id !== envio.id) return item
+        return { ...item, lineas: item.lineas.filter(actual => actual.id !== linea.id) }
+      }).filter(item => item.lineas.length))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -77,20 +80,18 @@ export default function RegistroView() {
     }
   }
 
-  if (!filas) return error ? <p role="alert">{error}</p> : <p role="status">Cargando registro…</p>
+  if (!envios) return error ? <p role="alert">{error}</p> : <p role="status">Cargando registro…</p>
 
   // La API entrega los movimientos más recientes primero.
   const clientes = new Map()
-  const envios = new Map()
-  for (const fila of filas) {
-    const id = fila.cliente_id ?? fila.nombre_cliente
-    if (!clientes.has(id)) clientes.set(id, { id, nombre: fila.nombre_cliente })
+  const grupos = []
+  for (const envio of envios) {
+    const id = envio.cliente_id ?? envio.nombre_cliente
+    if (!clientes.has(id)) clientes.set(id, { id, nombre: envio.nombre_cliente })
     if (cliente && cliente.id !== id) continue
-    if (tipo && fila.tipo !== tipo) continue
-    if (!envios.has(fila.envio_id)) envios.set(fila.envio_id, [])
-    envios.get(fila.envio_id).push(fila)
+    if (tipo && envio.tipo !== tipo) continue
+    grupos.push(envio)
   }
-  const grupos = [...envios.values()]
   if (!descendente) grupos.reverse()
 
   return (
@@ -117,48 +118,55 @@ export default function RegistroView() {
       {error && <p role="alert">{error}</p>}
       <div className="registro-lista">
         {!grupos.length && <p className="selector-card">
-          {filas.length ? 'No hay envíos con estos filtros.' : 'Todavía no hay envíos registrados.'}
+          {envios.length ? 'No hay envíos con estos filtros.' : 'Todavía no hay envíos registrados.'}
         </p>}
-        {grupos.map(lineas => {
-          const envio = lineas[0]
-          return (
-            <article key={envio.envio_id} className="selector-card">
-              <header>
+        {grupos.map(envio => (
+          <article key={envio.id} className="selector-card registro-documento">
+            <header>
+              <div>
                 <h3>{envio.nombre_cliente}</h3>
                 <strong>{documento(envio)}</strong>
-              </header>
-              <div className="registro-tabla">
-                <table>
-                  <thead><tr>
-                    <th>Banda</th><th>Ancho (mm)</th><th>Largo (mm)</th><th>Total documento</th>
-                    <th>Fecha y hora</th><th>Tipo</th><th>Mensaje de envío</th><th>Acciones</th>
-                  </tr></thead>
-                  <tbody>{lineas.map((fila, indice) => (
-                    <tr key={fila.id} onClick={() => setDetalle(fila)}>
-                      <td><button className="registro-banda" title="Ver observaciones">{fila.cantidad} × {fila.banda}</button></td>
-                      <td>{fila.ancho ?? '—'}</td>
-                      <td>{fila.largo ?? '—'}</td>
-                      {indice === 0 && <>
-                        <td rowSpan={lineas.length}><strong>{euros.format(fila.precio_total)}</strong></td>
-                        <td rowSpan={lineas.length}>{fechaHora.format(new Date(fila.fecha))}</td>
-                        <td rowSpan={lineas.length}>{fila.tipo === 'pedido' ? 'Pedido' : 'Presupuesto'}</td>
-                        <td rowSpan={lineas.length} className="registro-mensaje">
-                          <strong className={fila.estado}>{estados[fila.estado]}</strong>{fila.mensaje}
-                        </td>
-                      </>}
-                      <td><button className="registro-borrar" disabled={borrando}
-                        onClick={e => { e.stopPropagation(); eliminar(fila) }}>
-                        <FiTrash2 /> Eliminar
-                      </button></td>
-                    </tr>
-                  ))}</tbody>
-                </table>
               </div>
-            </article>
-          )
-        })}
+              <div className="registro-meta">
+                <time dateTime={envio.fecha}>{fechaHora.format(new Date(envio.fecha))}</time>
+                <span>{envio.lineas.length} {envio.lineas.length === 1 ? 'línea' : 'líneas'}</span>
+              </div>
+            </header>
+            <div className="registro-tabla">
+              <table aria-label={documento(envio)}>
+                <thead><tr>
+                  <th>Banda</th><th>Ancho (mm)</th><th>Largo (mm)</th><th>Cantidad</th>
+                  <th>Precio unitario</th><th>Importe línea</th><th>Acciones</th>
+                </tr></thead>
+                <tbody>{envio.lineas.map(linea => (
+                  <tr key={linea.id} onClick={() => setDetalle({ envio, linea })}>
+                    <td><button className="registro-banda" title="Ver observaciones">{linea.banda}</button></td>
+                    <td>{linea.ancho ?? '—'}</td>
+                    <td>{linea.largo ?? '—'}</td>
+                    <td>{linea.cantidad}</td>
+                    <td>{linea.precio_unitario == null ? 'Sin dato' : euros.format(linea.precio_unitario)}</td>
+                    <td><strong>{linea.importe_linea == null ? 'Sin dato' : euros.format(linea.importe_linea)}</strong></td>
+                    <td><button className="registro-borrar" disabled={borrando}
+                      onClick={e => { e.stopPropagation(); eliminar(envio, linea) }}>
+                      <FiTrash2 /> Eliminar
+                    </button></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <footer>
+              <div className="registro-mensaje">
+                <strong className={envio.estado}>{estados[envio.estado]}</strong>{envio.mensaje}
+              </div>
+              <div className="registro-total">
+                Total original del {envio.tipo}
+                <strong>{euros.format(envio.precio_total)}</strong>
+              </div>
+            </footer>
+          </article>
+        ))}
       </div>
-      {detalle && <Observaciones fila={detalle} cerrar={() => setDetalle(null)} />}
+      {detalle && <Observaciones envio={detalle.envio} linea={detalle.linea} cerrar={() => setDetalle(null)} />}
     </div>
   )
 }
