@@ -280,3 +280,12 @@ export async function consultarDescuentos(ruta, opciones) {
   }
   return datos
 }
+
+export async function consultarRegistro(ruta = '', metodo = 'GET') {
+  const respuesta = await fetch(`${BASE_URL}/registro${ruta}`, { method: metodo })
+  if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => null)
+    throw new Error(datos?.detail || 'No se pudo completar la operación en el registro.')
+  }
+  return respuesta.json()
+}

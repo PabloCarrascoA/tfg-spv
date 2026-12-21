@@ -1,3 +1,4 @@
+import RegistroView from './pages/registro/RegistroView'
 import DescuentosView from './pages/descuentos/DescuentosView'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/layout/Layout'
@@ -35,6 +36,7 @@ function App() {
           <Route path="/banda/configurar/perforaciones" element={<PerforacionesConfigView />} />
           <Route path="/banda/configurar/ondas" element={<OndasConfigView />} />
           <Route path="/resumen" element={<ResumenView />}/>
+          <Route path="/registro" element={<RegistroView />} />
           <Route path="/descuentos" element={<DescuentosView />} />
           <Route path="/importer" element={<ImporterView />}/>
           <Route path="/exporter" element={<ExporterView />}/>

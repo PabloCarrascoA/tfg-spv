@@ -423,14 +423,15 @@ class IsbueService:
             "observation": "\n".join(observaciones)
         }
 
-    def construir_body_isbue(self, db, lineas, state_frontend):
+    def construir_body_isbue(self, db, lineas, state_frontend, cliente_carrito=None):
         
         esPresupuesto = state_frontend.get("esPresupuesto")
         print(f"ISBUE INFO: Construyendo body para {'presupuesto' if esPresupuesto else 'pedido'}, esPresupuesto={esPresupuesto}, nº líneas={len(lineas)}")
 
         table = "presupuestosV" if esPresupuesto else "pedidosV"
 
-        cliente_carrito = carrito_service.obtener_cliente(db)
+        if cliente_carrito is None:
+            cliente_carrito = carrito_service.obtener_cliente(db)
 
         body = {
             "table": table,
@@ -615,7 +616,9 @@ class IsbueService:
     def construir_datos_extra(self, resultado, state_frontend):
         banda_state = state_frontend.get("banda", {})
 
+        articulo = (resultado.get("banda") or {}).get("articulo") or banda_state.get("banda") or {}
         return {
+            "banda": " · ".join(str(articulo[k]) for k in ("codigo_barras", "descripcion") if articulo.get(k)),
             "ancho": banda_state.get("ancho"),
             "largo": banda_state.get("longitud"),
             "trabajo": state_frontend.get("trabajo", {}),

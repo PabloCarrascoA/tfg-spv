@@ -8,7 +8,8 @@ from app.api.routes import importer
 from app.api.routes import exporter
 from app.api.routes import pedidos
 from app.api.routes import clientes
-from app.api.routes import carrito, descuentos
+from app.api.routes import carrito, descuentos, registro
+from app.services import registro_service
 
 # Crear tablas de bandas si no existe
 with get_db_connection() as conn:
@@ -113,6 +114,9 @@ with get_db_connection() as conn:
         conn.execute("ALTER TABLE descuentos_material ADD COLUMN clave_cliente TEXT NOT NULL DEFAULT 'cod'")
     conn.commit()
 
+with get_db_connection() as conn:
+    registro_service.crear_tablas(conn)
+
 app = FastAPI(
     title="Configurador Industrial API",
     description="API para configurar y gestionar productos",
@@ -141,6 +145,7 @@ app.include_router(clientes.router)
 
 app.include_router(carrito.router)
 app.include_router(descuentos.router)
+app.include_router(registro.router)
 
 @app.get("/")
 def read_root():

@@ -2,7 +2,7 @@ from datetime import date
 import logging
 
 from app.services.isbue_service import CreacionIsbueSinConfirmar, IsbueService
-from app.services import carrito_service
+from app.services import carrito_service, registro_service
 
 isbue_service = IsbueService()
 logger = logging.getLogger(__name__)
@@ -136,14 +136,37 @@ def guardar_pedido(db, resultado, state_frontend):
 
     # db.commit()
 
-    id_documento = None
     try:
+        db.execute("BEGIN")
         lineas_carrito = carrito_service.listar_lineas(db)
+        cliente = carrito_service.obtener_cliente(db) or {}
+        db.commit()
         if not lineas_carrito:
             return {"estado": "fallido", "mensaje": "El carrito está vacío."}
+        envio_id = registro_service.iniciar_envio(
+            db, cliente, lineas_carrito, state_frontend.get("esPresupuesto")
+        )
+    except Exception:
+        db.rollback()
+        logger.exception("No se pudo registrar el envío")
+        return {"estado": "fallido", "mensaje": "No se pudo guardar el registro local. El envío no se inició."}
 
+    respuesta = _enviar_pedido(db, lineas_carrito, cliente, state_frontend)
+    try:
+        registro_service.finalizar_envio(db, envio_id, respuesta)
+    except Exception:
+        logger.exception("No se pudo actualizar el registro %s", envio_id)
+        respuesta["mensaje"] += " El registro local quedó sin confirmar."
+    return respuesta
+
+
+def _enviar_pedido(db, lineas_carrito, cliente, state_frontend):
+    if not cliente:
+        return {"estado": "fallido", "mensaje": "Falta el cliente del carrito. No se pudo enviar el documento a Isbue."}
+    id_documento = None
+    try:
         lineas_isbue, extras = isbue_service.obtener_lineas_y_extras_carrito(lineas_carrito)
-        body = isbue_service.construir_body_isbue(db, lineas_isbue, state_frontend)
+        body = isbue_service.construir_body_isbue(db, lineas_isbue, state_frontend, cliente)
         respuesta = isbue_service.crear_pedido(body)
         id_documento = respuesta["data"]["id"]
 
