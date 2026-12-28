@@ -1,42 +1,44 @@
+import { solicitar } from './sesion'
+
 const BASE_URL = "/api"
 
 export async function getBandas() {
-  const res = await fetch(`${BASE_URL}/configuracion/bandas`)
+  const res = await solicitar(`${BASE_URL}/configuracion/bandas`)
   return res.json()
 }
 
 export async function getSubtiposEmpalme(tipo) {
-  const res = await fetch(`${BASE_URL}/configuracion/empalmes/${tipo}/subtipos`)
+  const res = await solicitar(`${BASE_URL}/configuracion/empalmes/${tipo}/subtipos`)
   return res.json()
 }
 
 export async function getPrecioEmpalme(tipo, subtipo, ancho) {
-  const res = await fetch(`${BASE_URL}/configuracion/empalmes/${tipo}/${subtipo}/precio?ancho=${ancho}`)
+  const res = await solicitar(`${BASE_URL}/configuracion/empalmes/${tipo}/${subtipo}/precio?ancho=${ancho}`)
   return res.json()
 }
 
 export async function getPerfilesLongitudinales() {
-  const res = await fetch(`${BASE_URL}/configuracion/perfiles/longitudinales`)
+  const res = await solicitar(`${BASE_URL}/configuracion/perfiles/longitudinales`)
   return res.json()
 }
 
 export async function getPerfilesTransversales() {
-  const res = await fetch(`${BASE_URL}/configuracion/perfiles/transversales`)
+  const res = await solicitar(`${BASE_URL}/configuracion/perfiles/transversales`)
   return res.json()
 }
 
 export async function getPerfilesTransversalesTresbolillo() {
-  const res = await fetch(`${BASE_URL}/configuracion/perfiles/transversales/tresbolillo`)
+  const res = await solicitar(`${BASE_URL}/configuracion/perfiles/transversales/tresbolillo`)
   return res.json()
 }
 
 export async function getRuners() {
-  const res = await fetch(`${BASE_URL}/configuracion/runers`)
+  const res = await solicitar(`${BASE_URL}/configuracion/runers`)
   return res.json()
 }
 
 export async function getOndas() {
-    const res = await fetch(`${BASE_URL}/configuracion/ondas`)
+    const res = await solicitar(`${BASE_URL}/configuracion/ondas`)
     return res.json()
 }
 
@@ -45,7 +47,7 @@ export async function calcularPedido(datos) {
   let res
 
   try {
-    res = await fetch(`${BASE_URL}/configuracion/calcular`, {
+    res = await solicitar(`${BASE_URL}/configuracion/calcular`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(datos)
@@ -65,11 +67,11 @@ export async function calcularPedido(datos) {
 
 // Funciones de pedidos
 
-export async function guardarPedido(resultado, stateFrontend) {
-  const res = await fetch(`${BASE_URL}/pedidos`, {
+export async function guardarPedido(stateFrontend) {
+  const res = await solicitar(`${BASE_URL}/pedidos`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ resultado, state_frontend: stateFrontend })
+    body: JSON.stringify({ state_frontend: stateFrontend })
   })
   if (!res.ok) {
     throw new Error(`Error al confirmar el envío (HTTP ${res.status})`)
@@ -77,43 +79,17 @@ export async function guardarPedido(resultado, stateFrontend) {
   return res.json()
 }
 
-export async function getPedidos() {
-  const res = await fetch(`${BASE_URL}/pedidos`)
-  return res.json()
-}
-
-export async function getDetallePedido(id) {
-  const res = await fetch(`${BASE_URL}/pedidos/${id}`)
-  return res.json()
-}
-
-export async function actualizarEstadoPedido(id, estado) {
-  const res = await fetch(`${BASE_URL}/pedidos/${id}/estado`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ estado })
-  })
-  return res.json()
-}
-
-export async function eliminarPedido(id) {
-  const res = await fetch(`${BASE_URL}/pedidos/${id}`, {
-    method: 'DELETE'
-  })
-  return res.json()
-}
-
 // Funciones de exportar
 
 export async function getInfoTabla(tabla) {
 
-  const res = await fetch(`${BASE_URL}/exportar/${tabla}/info`)
+  const res = await solicitar(`${BASE_URL}/exportar/${tabla}/info`)
   return res.json()
 }
 
 export async function exportarTabla(tabla) {
 
-  const res = await fetch(`${BASE_URL}/exportar/${tabla}`)
+  const res = await solicitar(`${BASE_URL}/exportar/${tabla}`)
   const blob = await res.blob()
   const fecha = new Date().toISOString().split('T')[0]
   const filename = `tabla_${tabla}_${fecha}.xlsx`
@@ -134,7 +110,7 @@ export async function exportarTabla(tabla) {
 export async function getClientes() {
   let res
   try {
-    res = await fetch(`${BASE_URL}/clientes`)
+    res = await solicitar(`${BASE_URL}/clientes`)
   } catch {
     throw new Error('No se ha podido conectar con el servidor de SPV.')
   }
@@ -152,12 +128,12 @@ export async function getClientes() {
 // Funciones importar
 
 export async function getTablasImportables() {
-  const res = await fetch(`${BASE_URL}/importar/tablas`)
+  const res = await solicitar(`${BASE_URL}/importar/tablas`)
   return res.json()
 }
 
 export async function getColumnasTabla(tabla) {
-  const res = await fetch(`${BASE_URL}/importar/tablas/${tabla}/columnas`)
+  const res = await solicitar(`${BASE_URL}/importar/tablas/${tabla}/columnas`)
   return res.json()
 }
 
@@ -165,7 +141,7 @@ export async function parsearArchivo(archivo, separador) {
   const form = new FormData()
   form.append('archivo', archivo)
   form.append('separador', separador)
-  const res = await fetch(`${BASE_URL}/importar/parsear`, {
+  const res = await solicitar(`${BASE_URL}/importar/parsear`, {
     method: 'POST',
     body: form
   })
@@ -175,7 +151,7 @@ export async function parsearArchivo(archivo, separador) {
 }
 
 export async function previsualizarImportacion(tabla, encabezados, filas, mapeo) {
-  const res = await fetch(`${BASE_URL}/importar/previsualizar`, {
+  const res = await solicitar(`${BASE_URL}/importar/previsualizar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tabla, encabezados, filas, mapeo })
@@ -186,7 +162,7 @@ export async function previsualizarImportacion(tabla, encabezados, filas, mapeo)
 }
 
 export async function ejecutarImportacion(tabla, encabezados, filas, mapeo, modo) {
-  const res = await fetch(`${BASE_URL}/importar/ejecutar`, {
+  const res = await solicitar(`${BASE_URL}/importar/ejecutar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tabla, encabezados, filas, mapeo, modo })
@@ -203,7 +179,7 @@ function notificarCarritoActualizado() {
 }
 
 export async function añadirLineaCarrito(resultado, stateFrontend) {
-  const res = await fetch(`${BASE_URL}/carrito/lineas`, {
+  const res = await solicitar(`${BASE_URL}/carrito/lineas`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ resultado, state_frontend: stateFrontend })
@@ -215,12 +191,12 @@ export async function añadirLineaCarrito(resultado, stateFrontend) {
 }
 
 export async function getLineasCarrito() {
-  const res = await fetch(`${BASE_URL}/carrito/lineas`)
+  const res = await solicitar(`${BASE_URL}/carrito/lineas`)
   return res.json()
 }
 
 export async function borrarLineaCarrito(id) {
-  const res = await fetch(`${BASE_URL}/carrito/lineas/${id}`, {
+  const res = await solicitar(`${BASE_URL}/carrito/lineas/${id}`, {
     method: 'DELETE'
   })
   notificarCarritoActualizado()
@@ -228,7 +204,7 @@ export async function borrarLineaCarrito(id) {
 }
 
 export async function vaciarCarrito() {
-  const res = await fetch(`${BASE_URL}/carrito/lineas`, {
+  const res = await solicitar(`${BASE_URL}/carrito/lineas`, {
     method: 'DELETE'
   })
   notificarCarritoActualizado()
@@ -240,12 +216,12 @@ export async function vaciarCarrito() {
 // Funciones de cliente del carrito
 
 export async function getClienteCarrito() {
-  const res = await fetch(`${BASE_URL}/carrito/cliente`)
+  const res = await solicitar(`${BASE_URL}/carrito/cliente`)
   return res.json()
 }
 
 export async function guardarClienteCarrito(cliente) {
-  const res = await fetch(`${BASE_URL}/carrito/cliente`, {
+  const res = await solicitar(`${BASE_URL}/carrito/cliente`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ cliente })
@@ -254,7 +230,7 @@ export async function guardarClienteCarrito(cliente) {
 }
 
 export async function vaciarClienteCarrito() {
-  const res = await fetch(`${BASE_URL}/carrito/cliente`, {
+  const res = await solicitar(`${BASE_URL}/carrito/cliente`, {
     method: 'DELETE'
   })
   return res.json()
@@ -262,7 +238,7 @@ export async function vaciarClienteCarrito() {
 
 
 export async function confirmarPedidoCarrito(esPresupuesto) {
-  const res = await fetch(`${BASE_URL}/carrito/confirmar`, {
+  const res = await solicitar(`${BASE_URL}/carrito/confirmar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ esPresupuesto })
@@ -273,10 +249,26 @@ export async function confirmarPedidoCarrito(esPresupuesto) {
 }
 
 export async function consultarDescuentos(ruta, opciones) {
-  const respuesta = await fetch(`${BASE_URL}/descuentos/${ruta}`, opciones)
+  const respuesta = await solicitar(`${BASE_URL}/descuentos/${ruta}`, opciones)
   const datos = await respuesta.json().catch(() => null)
   if (!respuesta.ok || !Array.isArray(datos)) {
     throw new Error(typeof datos?.detail === 'string' ? datos.detail : 'No se pudo completar la operación. Vuelve a intentarlo.')
   }
   return datos
+}
+
+export async function consultarRegistro(ruta = '', metodo = 'GET') {
+  const respuesta = await solicitar(`${BASE_URL}/registro${ruta}`, { method: metodo })
+  if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => null)
+    throw new Error(datos?.detail || 'No se pudo completar la operación en el registro.')
+  }
+  return respuesta.json()
+}
+
+export async function getEstadisticas(filtros, signal) {
+  const params = new URLSearchParams(filtros)
+  const respuesta = await solicitar(`${BASE_URL}/estadisticas?${params}`, { signal })
+  if (!respuesta.ok) throw new Error('No se pudieron cargar las estadísticas.')
+  return respuesta.json()
 }

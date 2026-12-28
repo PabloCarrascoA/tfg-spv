@@ -1,10 +1,10 @@
 import Header from './Header'
 import Sidebar from './Sidebar'
 
-function Layout({ children }) {
+function Layout({ children, correo, salir }) {
   return (
     <div className="app">
-      <Header />
+      <Header correo={correo} salir={salir} />
       <div className="app-body">
         <Sidebar />
         <main className="app-content">

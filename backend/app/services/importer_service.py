@@ -149,6 +149,9 @@ def importar_filas(db, tabla, filas_mapeadas, modo='solo_nuevos'):
     """
     nombre_tabla = validar_tabla(tabla)
     cursor = db.cursor()
+    columnas_validas = set(_columnas_tabla(db, nombre_tabla))
+    if any(not fila.keys() <= columnas_validas for fila in filas_mapeadas):
+        raise ValueError("El mapeo contiene columnas desconocidas.")
     insertados = 0
     actualizados = 0
     omitidos = 0

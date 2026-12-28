@@ -85,7 +85,7 @@ function CarritoPedidosView() {
     setEnvio(null)
 
     try {
-      const resultado = await guardarPedido({}, { esPresupuesto })
+      const resultado = await guardarPedido({ esPresupuesto })
       if (!Object.hasOwn(titulosEnvio, resultado?.estado)) {
         throw new Error('Respuesta de envío desconocida')
       }

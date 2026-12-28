@@ -384,7 +384,7 @@ function ImporterView() {
                   onClick={() => handleImportar('solo_nuevos')}>
                   Solo insertar nuevos
                 </button>
-                <button className="pedido-borrar-btn" onClick={handleCancelar}>
+                <button className="importer-cancelar-btn" onClick={handleCancelar}>
                   Cancelar importación
                 </button>
               </div>

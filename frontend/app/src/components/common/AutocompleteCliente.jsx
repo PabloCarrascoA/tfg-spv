@@ -4,7 +4,7 @@ import { getClientes } from '../../services/api'
 // Componente para el nombre del cliente
 
 export default function AutocompleteCliente({
-  cliente, onSeleccionar, onClientes, bloqueado, onDesbloquear, placeholder = 'Nombre del cliente (opcional)'
+  cliente, onSeleccionar, onClientes, opciones, bloqueado, onDesbloquear, placeholder = 'Nombre del cliente (opcional)'
 }) {
 
   const [clientes, setClientes] = useState([])
@@ -16,6 +16,7 @@ export default function AutocompleteCliente({
   const ref = useRef(null)
 
   useEffect(() => {
+    if (opciones) return
     getClientes()
       .then(data => {
         setClientes(data)
@@ -26,7 +27,7 @@ export default function AutocompleteCliente({
         console.error('Error cargando clientes:', err)
         setErrorClientes(err.message)
       })
-  }, [onClientes])
+  }, [onClientes, opciones])
 
   useEffect(() => {
     function handleClickFuera(e) {
@@ -60,7 +61,7 @@ export default function AutocompleteCliente({
       return
     }
 
-    const filtrados = clientes.filter(c =>
+    const filtrados = (opciones ?? clientes).filter(c =>
       c.nombre.toLowerCase().includes(value.toLowerCase())
     )
 

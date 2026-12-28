@@ -1,0 +1,99 @@
+.estadisticas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1540px;
+  margin: auto;
+  font-size: 14px;
+  color: #233d54;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.estadisticas .content-title { font-size: 23px; font-weight: 600; color: inherit; }
+.estadisticas > p { margin-top: -12px; color: #526579; }
+.estadisticas :is(section, form, dialog) {
+  background: white;
+  border: 1px solid #dfe6ed;
+  border-radius: 13px;
+  min-width: 0;
+  padding: 20px;
+  box-shadow: 0 2px 4px #26496006;
+}
+.estadisticas h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+.estadisticas form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; font-size: 13px; font-weight: 500; }
+.estadisticas form > div { flex: 2 1 200px; min-width: 0; }
+.estadisticas label { flex: 1 1 134px; }
+.estadisticas label:first-of-type { flex: 0 1 96px; }
+.estadisticas form :is(input, select) {
+  font: inherit;
+  font-weight: 400;
+  margin-top: 6px;
+  padding: 0 10px;
+  height: 39px;
+  display: block;
+  width: 100%;
+  border: 1px solid #ccd7e0;
+  border-radius: 7px;
+  background: white;
+  color: inherit;
+}
+.estadisticas button { border: none; background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.estadisticas form button { background: #355e80; color: white; padding: 0 25px; height: 39px; border-radius: 7px; }
+.estadisticas form button:hover { background: #254767; }
+.indicadores, .estadisticas-graficas, .estadisticas-estados { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.indicadores section { position: relative; }
+.indicadores section > span { display: block; color: #526579; font-size: 13px; padding-right: 28px; }
+.indicadores svg { position: absolute; right: 16px; top: 16px; color: #42728f; width: 22px; height: 22px; }
+.indicadores strong { display: block; margin-top: 10px; font-size: clamp(20px, 2.4cqw, 30px); letter-spacing: -.6px; overflow-wrap: anywhere; }
+.estadisticas-graficas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.estadisticas-graficas section { display: flex; flex-direction: column; }
+.leyenda-evolucion { display: flex; gap: 18px; font-size: 12px; margin-bottom: 8px; }
+.leyenda-evolucion span::before { content: ''; display: inline-block; vertical-align: middle; width: 20px; margin-right: 6px; border-top: 3px solid #335e83; }
+.leyenda-evolucion span + span::before { border-top: 2px dashed #14867d; }
+.grafica-meses { font-size: 11px; overflow-x: auto; }
+.grafica-meses > div { min-width: 490px !important; }
+.circular { display: flex; align-items: center; flex: 1; gap: 20px; flex-wrap: wrap; justify-content: center; }
+.anillo { position: relative; }
+.anillo > div:last-child { position: absolute; inset: 0; display: grid; align-content: center; text-align: center; pointer-events: none; font-size: 12px; }
+.anillo strong { font-size: 24px; }
+.circular ul { list-style: none; flex: 1 1 235px; min-width: 0; font-size: 13px; }
+.circular li > :is(div, button) { display: grid; grid-template-columns: 10px 1fr auto 65px; width: 100%; gap: 8px; align-items: center; padding: 9px 0; text-align: left; }
+.circular li + li { border-top: 1px solid #edf1f4; }
+.circular li span { overflow-wrap: anywhere; }
+.circular li span:last-child { text-align: right; color: #506477; }
+.circular li i { width: 10px; height: 10px; border-radius: 50%; }
+.circular li button span:first-of-type { text-decoration: underline; font-weight: 600; }
+.circular li button:hover { background: #eff6fa; }
+.circular li svg { vertical-align: middle; }
+.barra-banda { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13px; margin: auto 0; padding: 7px 0; overflow-wrap: anywhere; }
+.barra-banda > div { grid-column: 1 / -1; background: #edf2f6; }
+.barra-banda div { height: 9px; border-radius: 5px; }
+.barra-banda div div { background: #427698; }
+.estadisticas .sin-datos { margin: auto; padding: 28px 0; color: #657587; text-align: center; }
+.tabla-ranking { max-height: 360px; overflow: auto; }
+.estadisticas table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.estadisticas :is(th, td) { text-align: right; padding: 12px; border-bottom: 1px solid #e6ecf1; }
+.estadisticas :is(th, td):first-child { text-align: left; }
+.estadisticas th { position: sticky; top: 0; background: #f0f5f8; white-space: nowrap; }
+.estadisticas-estados > div { border-left: 3px solid #677b94; padding-left: 14px; }
+.estadisticas-estados .completado { border-color: #14867d; }
+.estadisticas-estados .parcial { border-color: #d09034; }
+.estadisticas-estados .fallido { border-color: #c65e61; }
+.estadisticas-estados span { display: block; margin-bottom: 5px; }
+.estadisticas-estados strong { font-size: 21px; margin-right: 10px; }
+.estadisticas dialog { margin: auto; width: min(94vw, 550px); color: inherit; overflow: auto; }
+.estadisticas dialog::backdrop { background: #14283f70; }
+.estadisticas dialog header { display: flex; justify-content: space-between; align-items: baseline; }
+.estadisticas dialog button { font-size: 20px; }
+@container (max-width: 990px) {
+  .estadisticas-graficas { grid-template-columns: minmax(0, 1fr); }
+  .indicadores, .estadisticas-estados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 480px) {
+  .estadisticas :is(section, form) { padding: 14px; }
+  .indicadores, .estadisticas-estados { gap: 10px; }
+  .indicadores svg { display: none; }
+  .indicadores section > span { padding-right: 0; }
+  .estadisticas form > div { flex-basis: 100%; }
+  .estadisticas form button { flex: 1; }
+}

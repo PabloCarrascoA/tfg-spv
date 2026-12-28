@@ -24,7 +24,7 @@ export function useAñadirLineaAlCarrito(resultado, state) {
         await guardarClienteCarrito(state.cliente)
       }
       await añadirLineaCarrito(resultado, state)
-      navigate('/banda', { state: { cliente: state.cliente } })
+      navigate('/banda', { state: { cliente: state.cliente, autor: state.autor } })
     } catch (err) {
       console.error('Error añadiendo línea al carrito:', err)
       setGuardando(false)

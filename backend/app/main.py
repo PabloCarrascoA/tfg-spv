@@ -1,14 +1,18 @@
 # app/main.py
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import JSONResponse
+from app.api.routes import auth
+from app.services import sesiones
+from app.services.isbue_service import SesionIsbueCaducada
 from app.api.routes import configuracion
 from app.db.database import get_db_connection
 from app.api.routes import importer
 from app.api.routes import exporter
 from app.api.routes import pedidos
 from app.api.routes import clientes
-from app.api.routes import carrito, descuentos
+from app.api.routes import carrito, descuentos, registro, estadisticas
+from app.services import registro_service
 
 # Crear tablas de bandas si no existe
 with get_db_connection() as conn:
@@ -113,34 +117,36 @@ with get_db_connection() as conn:
         conn.execute("ALTER TABLE descuentos_material ADD COLUMN clave_cliente TEXT NOT NULL DEFAULT 'cod'")
     conn.commit()
 
+with get_db_connection() as conn:
+    registro_service.crear_tablas(conn)
+    sesiones.migrar(conn)
+
 app = FastAPI(
     title="Configurador Industrial API",
     description="API para configurar y gestionar productos",
     version="1.0.0"
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5500", "http://127.0.0.1:5173", "http://localhost:5173"], # frontend (5550 -> old), (5173 -> new)
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
-# Registrar las rutas
+@app.middleware("http")
+async def sin_cache(request, call_next):
+    respuesta = await call_next(request)
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
 
-app.include_router(configuracion.router)
 
-app.include_router(importer.router)
+@app.exception_handler(SesionIsbueCaducada)
+def sesion_caducada(request: Request, exc):
+    with get_db_connection() as db:
+        sesiones.revocar(db, request)
+    respuesta = JSONResponse(status_code=401, content={"detail": str(exc) or "Tu sesión de Isbue ha caducado."})
+    respuesta.delete_cookie(sesiones.COOKIE)
+    return respuesta
 
-app.include_router(exporter.router)
 
-app.include_router(pedidos.router)
-
-app.include_router(clientes.router)
-
-app.include_router(carrito.router)
-app.include_router(descuentos.router)
+app.include_router(auth.router)
+for modulo in (configuracion, importer, exporter, pedidos, clientes, carrito, descuentos, registro, estadisticas):
+    app.include_router(modulo.router, dependencies=[Depends(sesiones.exigir_sesion)])
 
 @app.get("/")
 def read_root():

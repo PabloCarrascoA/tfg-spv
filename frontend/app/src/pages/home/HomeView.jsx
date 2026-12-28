@@ -1,9 +1,9 @@
 import MenuCard from '../../components/ui/MenuCard'
-import { FiSettings, FiShoppingCart, FiUpload, FiDownload, FiPackage} from 'react-icons/fi'
+import { FiClock, FiUpload, FiDownload, FiPackage} from 'react-icons/fi'
 
 const cards = [
   { title: 'Configurar pedido',   description: 'Configuración de cintas personalizadas', to: '/banda', icon: <FiPackage /> },
-  { title: 'Pedidos realizados',  description: 'Ver historial de pedidos realizados',     to: '/pedidos', icon: <FiShoppingCart /> },
+  { title: 'Registro',            description: 'Consultar envíos de pedidos y presupuestos', to: '/registro', icon: <FiClock /> },
   { title: 'Importar datos',      description: 'Importar datos de productos',             to: '/importer', icon: <FiDownload /> },
   { title: 'Exportar datos',      description: 'Exportar datos de pedidos',               to: '/exporter', icon: <FiUpload /> },
 ]
