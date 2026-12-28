@@ -1,86 +1,54 @@
-# services/carrito_service.py
-
 import json
 from datetime import datetime
 
 
-def añadir_linea(db, linea_dict, datos_extra_dict):
-    cursor = db.cursor()
-    cursor.execute(
-        "INSERT INTO carrito_lineas (datos, datos_extra, fecha_creacion) VALUES (?, ?, ?)",
-        (json.dumps(linea_dict), json.dumps(datos_extra_dict), datetime.now().isoformat())
-    )
-    db.commit()
-    return cursor.lastrowid
-
-
-def listar_lineas(db):
-    cursor = db.cursor()
-    cursor.execute("SELECT id, datos, datos_extra, fecha_creacion FROM carrito_lineas ORDER BY id ASC")
-    filas = cursor.fetchall()
-
-    return [
-        {
-            "id": fila[0],
-            "datos": json.loads(fila[1]),
-            "datos_extra": json.loads(fila[2]),
-            "fecha_creacion": fila[3]
-        }
-        for fila in filas
-    ]
-
-
-def obtener_lineas_isbue(db):
-    """
-    Devuelve solo la lista de dicts de línea (sin id ni fecha), lista para
-    pasar directamente a isbue_service.construir_body_isbue.
-    """
-    cursor = db.cursor()
-    cursor.execute("SELECT datos FROM carrito_lineas ORDER BY id ASC")
-    filas = cursor.fetchall()
-    return [json.loads(fila[0]) for fila in filas]
-
-
-def borrar_linea(db, id_linea):
-    cursor = db.cursor()
-    cursor.execute("DELETE FROM carrito_lineas WHERE id = ?", (id_linea,))
-    db.commit()
-    return cursor.rowcount > 0
-
-
-def retirar_lineas_enviadas(db, ids):
+def añadir_linea(db, usuario_id, linea_dict, datos_extra_dict):
     with db:
-        db.executemany("DELETE FROM carrito_lineas WHERE id = ?", [(id_linea,) for id_linea in ids])
-        db.execute("DELETE FROM cliente_carrito WHERE NOT EXISTS (SELECT 1 FROM carrito_lineas)")
+        return db.execute(
+            "INSERT INTO carrito_lineas (usuario_id, datos, datos_extra, fecha_creacion) VALUES (?, ?, ?, ?)",
+            (usuario_id, json.dumps(linea_dict), json.dumps(datos_extra_dict), datetime.now().isoformat())
+        ).lastrowid
 
 
-def vaciar_carrito(db):
-    cursor = db.cursor()
-    cursor.execute("DELETE FROM carrito_lineas")
-    db.commit()
+def listar_lineas(db, usuario_id):
+    filas = db.execute(
+        "SELECT id, datos, datos_extra, fecha_creacion FROM carrito_lineas WHERE usuario_id=? ORDER BY id",
+        (usuario_id,)
+    )
+    return [{**fila, "datos": json.loads(fila["datos"]), "datos_extra": json.loads(fila["datos_extra"])}
+            for fila in filas]
 
 
-# CLIENTE-CARRITO
+def borrar_linea(db, usuario_id, id_linea):
+    with db:
+        return db.execute("DELETE FROM carrito_lineas WHERE usuario_id=? AND id=?",
+                          (usuario_id, id_linea)).rowcount > 0
 
-def guardar_cliente(db, cliente):
-    cursor = db.cursor()
-    cursor.execute("SELECT id FROM cliente_carrito LIMIT 1")
-    if cursor.fetchone():
-        return False
 
-    cursor.execute("INSERT INTO cliente_carrito (cliente) VALUES (?)", (json.dumps(cliente),))
-    db.commit()
-    return True
+def retirar_lineas_enviadas(db, usuario_id, ids):
+    with db:
+        db.executemany("DELETE FROM carrito_lineas WHERE usuario_id=? AND id=?",
+                       [(usuario_id, id_linea) for id_linea in ids])
+        db.execute("""DELETE FROM cliente_carrito WHERE usuario_id=? AND NOT EXISTS
+                      (SELECT 1 FROM carrito_lineas WHERE usuario_id=?)""", (usuario_id, usuario_id))
 
-def obtener_cliente(db):
-    cursor = db.cursor()
-    cursor.execute("SELECT cliente FROM cliente_carrito LIMIT 1")
-    fila = cursor.fetchone()
-    if fila:
-        return json.loads(fila[0])
-    return None
 
-def vaciar_cliente(db):
-    cursor = db.cursor()
-    cursor.execute("DELETE FROM cliente_carrito")
-    db.commit()
+def vaciar_carrito(db, usuario_id):
+    with db:
+        db.execute("DELETE FROM carrito_lineas WHERE usuario_id=?", (usuario_id,))
+
+
+def guardar_cliente(db, usuario_id, cliente):
+    with db:
+        return db.execute("""INSERT INTO cliente_carrito (usuario_id, cliente)
+            VALUES (?, ?) ON CONFLICT(usuario_id) DO NOTHING""", (usuario_id, json.dumps(cliente))).rowcount > 0
+
+
+def obtener_cliente(db, usuario_id):
+    fila = db.execute("SELECT cliente FROM cliente_carrito WHERE usuario_id=?", (usuario_id,)).fetchone()
+    return json.loads(fila[0]) if fila else None
+
+
+def vaciar_cliente(db, usuario_id):
+    with db:
+        db.execute("DELETE FROM cliente_carrito WHERE usuario_id=?", (usuario_id,))

@@ -52,7 +52,7 @@ const COMPONENTES = [
 
 const COMPONENTES_VALOR_3 = ['banda', 'perfil-longitudinal']
 
-function BandaView() {
+function BandaView({ correo }) {
 
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -108,6 +108,7 @@ function BandaView() {
   console.log('Continuar con la configuración. Selección:', seleccion, 'Cliente:', cliente, 'Trabajo:', trabajo)
   navigate('/banda/configurar/banda', { 
     state: {
+      autor: correo,
       banda: state?.banda,
       perfilL: seleccion.includes('perfil-longitudinal') ? state?.perfilL : undefined,
       perfilT: seleccion.includes('perfil-transversal') ? state?.perfilT : undefined,

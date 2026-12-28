@@ -1,44 +1,46 @@
 import logging
 
-from app.services.isbue_service import CreacionIsbueSinConfirmar, IsbueService
+from app.services.isbue_service import CreacionIsbueSinConfirmar, SesionIsbueCaducada
 from app.services import carrito_service, registro_service
 
-isbue_service = IsbueService()
 logger = logging.getLogger(__name__)
 
 
-def guardar_pedido(db, state_frontend):
+def guardar_pedido(db, sesion, state_frontend):
     try:
         db.execute("BEGIN")
-        lineas_carrito = carrito_service.listar_lineas(db)
-        cliente = carrito_service.obtener_cliente(db) or {}
+        lineas_carrito = carrito_service.listar_lineas(db, sesion.usuario_id)
+        cliente = carrito_service.obtener_cliente(db, sesion.usuario_id) or {}
         db.commit()
         if not lineas_carrito:
             return {"estado": "fallido", "mensaje": "El carrito está vacío."}
         envio_id = registro_service.iniciar_envio(
-            db, cliente, lineas_carrito, state_frontend.get("esPresupuesto")
+            db, sesion, cliente, lineas_carrito, state_frontend.get("esPresupuesto")
         )
     except Exception:
         db.rollback()
         logger.exception("No se pudo registrar el envío")
         return {"estado": "fallido", "mensaje": "No se pudo guardar el registro local. El envío no se inició."}
 
-    respuesta = _enviar_pedido(db, lineas_carrito, cliente, state_frontend)
+    respuesta = _enviar_pedido(db, sesion, lineas_carrito, cliente, state_frontend)
     try:
         registro_service.finalizar_envio(db, envio_id, respuesta)
     except Exception:
         logger.exception("No se pudo actualizar el registro %s", envio_id)
         respuesta["mensaje"] += " El registro local quedó sin confirmar."
+    if respuesta.pop("sesion_caducada", False):
+        raise SesionIsbueCaducada(respuesta["mensaje"] + " Revisa el registro antes de volver a enviar.")
     return respuesta
 
 
-def _enviar_pedido(db, lineas_carrito, cliente, state_frontend):
+def _enviar_pedido(db, sesion, lineas_carrito, cliente, state_frontend):
+    isbue_service = sesion.isbue
     if not cliente:
         return {"estado": "fallido", "mensaje": "Falta el cliente del carrito. No se pudo enviar el documento a Isbue."}
     id_documento = None
     try:
         lineas_isbue, extras = isbue_service.obtener_lineas_y_extras_carrito(lineas_carrito)
-        body = isbue_service.construir_body_isbue(db, lineas_isbue, state_frontend, cliente)
+        body = isbue_service.construir_body_isbue(lineas_isbue, state_frontend, cliente)
         respuesta = isbue_service.crear_pedido(body)
         id_documento = respuesta["data"]["id"]
 
@@ -46,6 +48,8 @@ def _enviar_pedido(db, lineas_carrito, cliente, state_frontend):
         if codigo_documento in (None, ""):
             try:
                 codigo_documento = isbue_service.obtener_codigo_documento(body["table"], id_documento)
+            except SesionIsbueCaducada:
+                raise
             except Exception:
                 logger.exception("No se pudo consultar el código comercial del documento %s", id_documento)
 
@@ -80,6 +84,14 @@ def _enviar_pedido(db, lineas_carrito, cliente, state_frontend):
                     "codigo_documento": codigo_documento,
                     "mensaje": f"La línea {numero} de {len(extras)} no tenía datos de medidas, trabajo o acabado para actualizar.",
                 }
+    except SesionIsbueCaducada:
+        return {
+            "sesion_caducada": True,
+            "estado": "parcial" if id_documento is not None else "fallido",
+            "codigo_documento": codigo_documento if id_documento is not None else None,
+            "mensaje": ("Isbue creó el documento, pero la sesión caducó durante la actualización."
+                        if id_documento is not None else "La sesión caducó al enviar el documento."),
+        }
     except CreacionIsbueSinConfirmar:
         logger.exception("Isbue no confirmó la creación del documento")
         return {"estado": "sin_confirmar", "mensaje": "No se pudo confirmar si Isbue creó el documento."}
@@ -96,7 +108,7 @@ def _enviar_pedido(db, lineas_carrito, cliente, state_frontend):
 
     mensaje = "El envío a Isbue se ha completado."
     try:
-        carrito_service.retirar_lineas_enviadas(db, [linea["id"] for linea in lineas_carrito])
+        carrito_service.retirar_lineas_enviadas(db, sesion.usuario_id, [linea["id"] for linea in lineas_carrito])
     except Exception:
         logger.exception("El envío se completó, pero no se pudo actualizar el carrito")
         mensaje += " No se pudieron retirar las líneas enviadas del carrito."

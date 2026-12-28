@@ -48,6 +48,9 @@ def crear_tablas(db):
                     REFERENCES registro_lineas(registro_id, id) ON DELETE CASCADE
             )
         """)
+        if not any(col[1] == "eliminado" for col in db.execute("PRAGMA table_info(registro_lineas)")):
+            db.execute("ALTER TABLE registro_lineas ADD COLUMN eliminado INTEGER NOT NULL DEFAULT 0")
+        db.execute("CREATE INDEX IF NOT EXISTS registro_fecha ON registro_logs(fecha)")
         if anterior:
             _migrar_registros(db)
 
@@ -78,7 +81,7 @@ def _migrar_registros(db):
     db.execute("DROP TABLE logs_anteriores")
 
 
-def iniciar_envio(db, cliente, lineas, es_presupuesto):
+def iniciar_envio(db, sesion, cliente, lineas, es_presupuesto):
     envio_id = uuid4().hex
     fecha = datetime.now(timezone.utc).isoformat()
     tipo = "presupuesto" if es_presupuesto else "pedido"
@@ -89,9 +92,9 @@ def iniciar_envio(db, cliente, lineas, es_presupuesto):
     with db:
         registro_id = db.execute("""
             INSERT INTO registro_logs
-                (envio_id, cliente_id, nombre_cliente, precio_total, fecha, tipo, estado, mensaje)
-            VALUES (?, ?, ?, ?, ?, ?, 'sin_confirmar', ?)
-        """, (envio_id, cliente.get("id"), cliente.get("nombre") or "Sin cliente",
+                (usuario_id, correo_usuario, envio_id, cliente_id, nombre_cliente, precio_total, fecha, tipo, estado, mensaje)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'sin_confirmar', ?)
+        """, (sesion.usuario_id, sesion.correo, envio_id, cliente.get("id"), cliente.get("nombre") or "Sin cliente",
               float(sum(importes)), fecha, tipo, "Pendiente de confirmación de Isbue.")).lastrowid
 
         for fila, importe in zip(lineas, importes):

@@ -1,9 +1,9 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { FiHome, FiShoppingCart, FiSettings, FiUpload, FiDownload, FiPackage} from 'react-icons/fi'
+import { FiShoppingCart } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
 import { getLineasCarrito } from '../../services/api'
 
-function Header() {
+function Header({ correo, salir }) {
   const location = useLocation()
   const [cantidadLineas, setCantidadLineas] = useState(0)
 
@@ -39,6 +39,7 @@ function Header() {
       </div>
 
       <div className="header-right">
+        <button className="header-usuario" onClick={salir} title={correo}>{correo}</button>
         <NavLink
           key="/carrito"
           to="/carrito"

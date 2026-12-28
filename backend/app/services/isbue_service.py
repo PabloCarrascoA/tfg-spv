@@ -4,22 +4,28 @@ import os
 import requests
 import time
 import logging
-from datetime import datetime, timedelta
-from app.services import carrito_service
+from datetime import datetime
 from dotenv import load_dotenv
 from pathlib import Path
 
 env_path = Path(__file__).resolve().parent.parent / "credentials.env"
-print(f"DEBUG: buscando .env en {env_path}, existe: {env_path.exists()}")
 load_dotenv(dotenv_path=env_path)
 
 API_URL = os.getenv("ISBUE_API_URL")
-USERNAME = os.getenv("ISBUE_USERNAME")
-PASSWORD = os.getenv("ISBUE_PASSWORD")
 INSTALLATION_COD = os.getenv("ISBUE_INSTALLATION_COD")
 X_API_KEY = os.getenv("ISBUE_X_API_KEY")
 
 logger = logging.getLogger(__name__)
+
+class SesionIsbueCaducada(Exception):
+    pass
+
+
+def verificar_respuesta(response):
+    if response.status_code == 401:
+        raise SesionIsbueCaducada()
+    response.raise_for_status()
+
 
 class IsbueUnavailableError(Exception):
     pass
@@ -30,7 +36,7 @@ def post_isbue_lectura(url, **kwargs):
     for intento in range(2):
         try:
             response = requests.post(url, timeout=(5, 15), **kwargs)
-            response.raise_for_status()
+            verificar_respuesta(response)
             return response
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
             if intento == 1:
@@ -45,35 +51,26 @@ class CreacionIsbueSinConfirmar(Exception):
 
 class IsbueService:
 
-    def __init__(self):
-        self.token = None
-        self.expiration = None
+    def __init__(self, token):
+        self.token = token
 
-    def login(self):
-        response = post_isbue_lectura(
+    @staticmethod
+    def login(correo, password):
+        response = requests.post(
             f"{API_URL}/auth/login",
             headers={"X-Api-Key": X_API_KEY},
-            json={
-                "username": USERNAME,
-                "password": PASSWORD,
-                "installationCod": INSTALLATION_COD,
-            },
+            json={"username": correo, "password": password, "installationCod": INSTALLATION_COD},
+            timeout=(5, 15), allow_redirects=False,
         )
-        data = response.json()
-        self.token = data["token"]
-        self.expiration = datetime.now() + timedelta(hours=9, minutes=50)
-        return self.token
-
-    def get_token(self):
-
-        if self.token is None or datetime.now() >= self.expiration:
-            self.login()
-
-        return self.token
+        response.raise_for_status()
+        token = response.json()["token"]
+        if response.status_code != 200 or not isinstance(token, str) or not token.strip():
+            raise ValueError("Respuesta de login incorrecta")
+        return token
 
     def crear_pedido(self, body):
 
-        token = self.get_token()
+        token = self.token
 
         try:
             response = requests.post(
@@ -87,7 +84,7 @@ class IsbueService:
 
         if response.status_code == 408 or response.status_code >= 500:
             raise CreacionIsbueSinConfirmar(f"HTTP {response.status_code}")
-        response.raise_for_status()
+        verificar_respuesta(response)
 
         try:
             respuesta = response.json()
@@ -423,15 +420,13 @@ class IsbueService:
             "observation": "\n".join(observaciones)
         }
 
-    def construir_body_isbue(self, db, lineas, state_frontend, cliente_carrito=None):
+    def construir_body_isbue(self, lineas, state_frontend, cliente_carrito):
         
         esPresupuesto = state_frontend.get("esPresupuesto")
         print(f"ISBUE INFO: Construyendo body para {'presupuesto' if esPresupuesto else 'pedido'}, esPresupuesto={esPresupuesto}, nº líneas={len(lineas)}")
 
         table = "presupuestosV" if esPresupuesto else "pedidosV"
 
-        if cliente_carrito is None:
-            cliente_carrito = carrito_service.obtener_cliente(db)
 
         body = {
             "table": table,
@@ -450,7 +445,7 @@ class IsbueService:
     
     def obtener_clientes(self):
 
-        token = self.get_token()
+        token = self.token
 
         response = post_isbue_lectura(
             f"{API_URL}/i/{INSTALLATION_COD}/list",
@@ -474,13 +469,14 @@ class IsbueService:
     
     def obtener_bandas(self):
 
-        token = self.get_token()
+        token = self.token
 
         response = requests.post(
             f"{API_URL}/i/{INSTALLATION_COD}/list",
             headers={
                 "Authorization": f"Bearer {token}"
             },
+            timeout=30,
             json={
                 "table": "articulos",
                 "fields": "id,cod,pvp1,codigo_barras,color,descripcion,id_conjunto_acabados,tipo",
@@ -496,7 +492,7 @@ class IsbueService:
             }
         )
 
-        response.raise_for_status()
+        verificar_respuesta(response)
 
         data = response.json()
 
@@ -505,7 +501,7 @@ class IsbueService:
     def obtener_codigo_documento(self, tabla, id_documento):
         respuesta = post_isbue_lectura(
             f"{API_URL}/i/{INSTALLATION_COD}/list",
-            headers={"Authorization": f"Bearer {self.get_token()}"},
+            headers={"Authorization": f"Bearer {self.token}"},
             json={
                 "table": tabla,
                 "fields": "cod",
@@ -518,7 +514,7 @@ class IsbueService:
 
     def obtener_lineas_pedido(self, id_documento, state_frontend):
 
-        token = self.get_token()
+        token = self.token
 
         esPresupuesto = state_frontend.get("esPresupuesto")
         table = "lpresupuestosV" if esPresupuesto else "lpedidosV"
@@ -544,15 +540,14 @@ class IsbueService:
         )
 
         print("STATUS LIST:", response.status_code)
-        print("BODY LIST:", response.text)
 
-        response.raise_for_status()
+        verificar_respuesta(response)
 
         return response.json().get("data", [])
 
     def actualizar_medidas_linea(self, id_linea, ancho, largo, state_frontend, trabajo = None, acabado = None):
 
-        token = self.get_token()
+        token = self.token
 
         esPresupuesto = state_frontend.get("esPresupuesto")
 
@@ -597,9 +592,8 @@ class IsbueService:
         )
 
         print("STATUS SAVE:", response.status_code)
-        print("BODY SAVE:", response.text)
 
-        response.raise_for_status()
+        verificar_respuesta(response)
 
         return response.json()
 

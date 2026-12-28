@@ -1,5 +1,6 @@
 # app/api/routes/configuracion.py
 
+from app.services.sesiones import exigir_sesion
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.db.database import get_db
@@ -24,14 +25,12 @@ from app.schemas.configuracion import CalculoBandaRequest, CalculoBandaResponse
 
 from app.services.banda_service import obtener_bandas
 
-from app.services.isbue_service import IsbueService
 
 router = APIRouter(
     prefix="/configuracion",
     tags=["Configurador"]
 )
 
-isbue_service = IsbueService()
 
 # --------------------------------
 # OBTENER TODOS LOS DATOS A LA VEZ
@@ -44,9 +43,9 @@ isbue_service = IsbueService()
 #    return bandas
 
 @router.get("/bandas")
-def listar_bandas(db = Depends(get_db)):
+def listar_bandas(sesion=Depends(exigir_sesion)):
     
-    bandas = isbue_service.obtener_bandas()
+    bandas = sesion.isbue.obtener_bandas()
 
     return bandas
 

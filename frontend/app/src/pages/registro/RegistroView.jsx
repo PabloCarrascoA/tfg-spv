@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiArrowDown, FiArrowUp, FiTrash2, FiX } from 'react-icons/fi'
+import { FiArrowDown, FiArrowUp, FiEyeOff, FiX } from 'react-icons/fi'
 import AutocompleteCliente from '../../components/common/AutocompleteCliente'
 import { consultarRegistro } from '../../services/api'
 import './registro.css'
@@ -64,7 +64,7 @@ export default function RegistroView() {
   }, [])
 
   async function eliminar(envio, linea) {
-    if (!window.confirm(`¿Eliminar la línea de ${linea.banda} de ${documento(envio)} y sus observaciones del registro local? El documento de Isbue se conserva.`)) return
+    if (!window.confirm(`¿Ocultar la línea de ${linea.banda} de ${documento(envio)} en el registro local? Se conservará en las estadísticas y en Isbue.`)) return
     setBorrando(true)
     setError('')
     try {
@@ -128,6 +128,7 @@ export default function RegistroView() {
                 <strong>{documento(envio)}</strong>
               </div>
               <div className="registro-meta">
+                <span>Enviado por {envio.correo_usuario || "usuario sin identificar"}</span>
                 <time dateTime={envio.fecha}>{fechaHora.format(new Date(envio.fecha))}</time>
                 <span>{envio.lineas.length} {envio.lineas.length === 1 ? 'línea' : 'líneas'}</span>
               </div>
@@ -148,7 +149,7 @@ export default function RegistroView() {
                     <td><strong>{linea.importe_linea == null ? 'Sin dato' : euros.format(linea.importe_linea)}</strong></td>
                     <td><button className="registro-borrar" disabled={borrando}
                       onClick={e => { e.stopPropagation(); eliminar(envio, linea) }}>
-                      <FiTrash2 /> Eliminar
+                      <FiEyeOff /> Ocultar
                     </button></td>
                   </tr>
                 ))}</tbody>

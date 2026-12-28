@@ -1,15 +1,15 @@
 from typing import Literal
 
+from app.services.sesiones import exigir_sesion
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db.database import get_db
 from app.api.routes.clientes import listar_clientes
-from app.services.isbue_service import IsbueService
 from app.utils.descuentos import FILTRO_CLIENTE, normalizar_familia
 
 router = APIRouter(prefix="/descuentos", tags=["Descuentos de material"])
-isbue = IsbueService()
+
 
 CATALOGOS = {
     "perfiles_longitudinales": "perfiles_longitudinales",
@@ -28,11 +28,11 @@ class Descuento(BaseModel):
 
 
 @router.get("/catalogo/{tabla}")
-def catalogo(tabla: str, db=Depends(get_db)):
+def catalogo(tabla: str, sesion=Depends(exigir_sesion), db=Depends(get_db)):
     if tabla == "bandas":
         return [
             {"codigo": str(b["codigo_barras"]), "descripcion": b.get("descripcion")}
-            for b in isbue.obtener_bandas() if b.get("codigo_barras")
+            for b in sesion.isbue.obtener_bandas() if b.get("codigo_barras")
         ]
     if tabla == "perforaciones":
         return []
@@ -73,16 +73,16 @@ def listar(cliente_id: int, cod: str, db=Depends(get_db)):
 
 
 @router.post("/{cliente_id}", status_code=201)
-def crear(cliente_id: int, cod: str, datos: Descuento, db=Depends(get_db)):
-    return guardar(db, cliente_id, cod, datos)
+def crear(cliente_id: int, cod: str, datos: Descuento, sesion=Depends(exigir_sesion), db=Depends(get_db)):
+    return guardar(db, sesion, cliente_id, cod, datos)
 
 
 @router.put("/{cliente_id}/{fila_id}")
-def editar(cliente_id: int, fila_id: int, cod: str, datos: Descuento, db=Depends(get_db)):
-    return guardar(db, cliente_id, cod, datos, fila_id)
+def editar(cliente_id: int, fila_id: int, cod: str, datos: Descuento, sesion=Depends(exigir_sesion), db=Depends(get_db)):
+    return guardar(db, sesion, cliente_id, cod, datos, fila_id)
 
 
-def guardar(db, cliente_id, cod, datos, fila_id=None):
+def guardar(db, sesion, cliente_id, cod, datos, fila_id=None):
     tabla, nivel, codigo = datos.tabla, datos.nivel, datos.codigo_producto
     if tabla not in CATALOGOS and tabla not in ("bandas", "perforaciones"):
         raise HTTPException(422, "Sección desconocida.")
@@ -94,12 +94,12 @@ def guardar(db, cliente_id, cod, datos, fila_id=None):
         codigo = None
     elif nivel == "familia":
         familia = normalizar_familia(codigo)
-        if not familia or not any(normalizar_familia(item["tipo"]) == familia for item in catalogo(tabla, db)):
+        if not familia or not any(normalizar_familia(item["tipo"]) == familia for item in catalogo(tabla, sesion, db)):
             raise HTTPException(422, "Elige una familia de la sección seleccionada.")
-    elif not codigo or not any(item["codigo"] == codigo for item in catalogo(tabla, db)):
+    elif not codigo or not any(item["codigo"] == codigo for item in catalogo(tabla, sesion, db)):
         raise HTTPException(422, "Elige un código de la sección seleccionada.")
 
-    if not any(str(c["id"]) == str(cliente_id) and str(c["cod"]) == cod for c in listar_clientes()):
+    if not any(str(c["id"]) == str(cliente_id) and str(c["cod"]) == cod for c in listar_clientes(sesion)):
         raise HTTPException(422, "Vuelve a seleccionar un cliente de Isbue.")
 
     with db:

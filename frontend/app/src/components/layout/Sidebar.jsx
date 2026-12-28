@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { FiHome, FiShoppingCart, FiPercent, FiClock, FiUpload, FiDownload, FiPackage} from 'react-icons/fi'
+import { FiHome, FiBarChart2, FiPercent, FiClock, FiUpload, FiDownload, FiPackage} from 'react-icons/fi'
 
 
 
@@ -8,6 +8,7 @@ const links = [
   { to: '/banda',     label: 'Configurar pedido', icon: <FiPackage /> },
   { to: '/descuentos', label: 'Descuentos', icon: <FiPercent /> },
   { to: '/registro', label: 'Registro', icon: <FiClock /> },
+  { to: '/estadisticas', label: 'Estadísticas', icon: <FiBarChart2 /> },
   { to: '/importer',  label: 'Importar datos', icon: <FiDownload /> },
   { to: '/exporter',  label: 'Exportar datos', icon: <FiUpload /> },
 ]

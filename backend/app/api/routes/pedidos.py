@@ -1,3 +1,4 @@
+from app.services.sesiones import exigir_sesion
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
@@ -12,5 +13,5 @@ class GuardarPedidoRequest(BaseModel):
 
 
 @router.post("")
-def crear_pedido(body: GuardarPedidoRequest, db=Depends(get_db)):
-    return guardar_pedido(db, body.state_frontend)
+def crear_pedido(body: GuardarPedidoRequest, sesion=Depends(exigir_sesion), db=Depends(get_db)):
+    return guardar_pedido(db, sesion, body.state_frontend)

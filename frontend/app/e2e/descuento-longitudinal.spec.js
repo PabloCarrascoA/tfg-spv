@@ -12,9 +12,14 @@ async function seleccionar(page, placeholder, texto) {
   await opcion.click()
 }
 
-test.beforeEach(async ({ request }) => {
+test.beforeEach(async ({ request, page }) => {
   const reinicio = await request.post('/api/e2e/reiniciar')
   expect(reinicio.status()).toBe(204)
+  await page.goto('/')
+  await page.getByLabel('Correo electrónico').fill('empleado@example.com')
+  await page.getByLabel('Contraseña').fill('prueba')
+  await page.getByRole('button', { name: 'Acceder' }).click()
+  await expect(page.getByRole('button', { name: 'empleado@example.com' })).toBeVisible()
 })
 
 test('perfiles longitudinales con descuento del 15 %', async ({ page }) => {

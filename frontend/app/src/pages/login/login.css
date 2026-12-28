@@ -1,0 +1,51 @@
+.acceso {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #e1edf4, #f5f6f8);
+  padding: 20px;
+}
+.acceso-tarjeta {
+  width: min(100%, 410px);
+  padding: clamp(24px, 5vw, 40px);
+  background: white;
+  color: #233e55;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #1939571a;
+}
+.acceso-tarjeta img { width: 108px; display: block; margin: 0 auto 24px; }
+.acceso-tarjeta h1 { font-size: 1.55rem; }
+.acceso-tarjeta p { margin-top: 8px; color: #51677a; font-size: .94rem; }
+.acceso-tarjeta label { display: grid; gap: 7px; margin-top: 22px; font-size: .92rem; font-weight: 600; }
+.acceso-tarjeta input, .acceso-tarjeta button {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border-radius: 7px;
+  border: 1px solid #b7c8d6;
+}
+.acceso-tarjeta input { font-weight: 400; font-size: 1rem; }
+.acceso-tarjeta input:focus { outline: 2px solid #4a6f8a; }
+.acceso-tarjeta button { margin-top: 24px; background: #355d7a; color: white; cursor: pointer; border: 0; }
+.acceso-tarjeta button:hover { background: #23465f; }
+.acceso-tarjeta button:disabled { opacity: .7; cursor: wait; }
+.acceso-tarjeta [role="alert"] { color: #a42e24; }
+.header-right { display: flex; align-items: center; gap: 16px; }
+.header-usuario {
+  color: white;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: .92rem;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-usuario:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .header .header-title { display: none; }
+  .header { padding: 0 12px; }
+  .header-right { gap: 4px; }
+}
